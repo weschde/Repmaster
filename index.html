@@ -262,7 +262,22 @@ body.dragmode{-webkit-user-select:none;user-select:none;touch-action:none;oversc
 @keyframes flk2{0%,100%{transform:scale(1,1)}50%{transform:scale(.94,1.08)}}
 @keyframes flk3{0%,100%{transform:scale(1,1)}50%{transform:scale(1.06,.92)}}
 @keyframes spk{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-46px)}}
-.flamecard{display:flex;align-items:center;gap:16px}
+.flamecard{display:flex;flex-wrap:wrap;align-items:center;gap:12px;position:relative}
+.flamecard{flex-direction:column;gap:14px;padding-top:22px}
+.flamecard .flstage{margin:0 auto}
+.flamecard .ft2{display:block;width:100%;text-align:center}
+.flamecard .flhead{display:flex;align-items:baseline;justify-content:center;gap:6px}
+.flamecard .flhead .big{font-size:26px}
+.flamecard .flhead b{font:600 14px var(--f-body);color:var(--muted)}
+.flamecard .flbar{width:100%;max-width:200px;margin:8px auto 0;height:5px}
+.flamecard .flcap{font-size:12.5px;margin-top:5px}
+.flamecard .flchips{justify-content:center;margin-top:8px}
+.flcap{margin:4px 0 0;font:500 13px/1.35 var(--f-body);color:var(--muted)}
+.flinfo{flex:1 0 100%;margin-top:-4px}.flinfo:not([open]){margin:-14px 0 0;height:0}
+.flinfo summary{position:absolute;top:12px;right:12px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft);color:var(--accent-deep);font:700 14px/1 Georgia,serif;font-style:italic;cursor:pointer;list-style:none}
+.flinfo summary::-webkit-details-marker{display:none}
+.flinfo[open] summary{background:var(--accent);color:#fff}
+.flinfo p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
 .flamecard .ft2{display:grid;gap:2px}.flamecard .big{font:700 34px/1 var(--f-head);color:var(--ink)}
 #cele{position:fixed;inset:0;z-index:110;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 20%,#16C0B6 0%,#00A19B 45%,#004E4B 100%);opacity:0;animation:celin .45s ease-out forwards;overflow:hidden}
 #cele.out{animation:celout .4s ease-in forwards}
@@ -787,10 +802,11 @@ body.obmode .nav{display:none}
 .notefold>summary{justify-content:space-between}.notefold[open]>summary{margin-bottom:8px}
 .notefold .field{background:var(--surface);border-radius:16px;padding:12px;border:1px solid var(--line)}
 
-.flchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.flchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .wkchip{display:inline-flex;align-items:center;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-deep);font:700 12px/1.6 var(--f-body)}
 .wkchip.ok{background:var(--accent);color:#fff}
 .flchips .jchip{margin-left:0}
+.flchips .wkchip,.flchips .jchip{padding:2px 8px}
 /* ---- merge exercises ---- */
 .mergebox{margin-top:12px;padding:12px;border-radius:14px;background:var(--accent-soft);display:grid;gap:8px}
 .mergebox .lt{margin:4px 0 0}
@@ -1518,7 +1534,7 @@ function subText(e){
 }
 /* ---------- training logic helpers ---------- */
 /* Hold targets per stage [start, top] in seconds. Harder stages start lower. Rule-of-thumb values, editable per exercise via stageT. */
-var STAGE_T={'Brust zur Wand':[20,30],'Rücken zur Wand (Fersen lösen)':[15,30],'Freie Linienversuche':[5,15],'Frei':[5,15],
+var STAGE_T={'Brust zur Wand':[20,45],'Rücken zur Wand (Fersen lösen)':[15,30],'Freie Linienversuche':[5,15],'Frei':[5,15],
   'Tuck':[8,15],'One-Leg Tuck':[6,12],'One-Leg':[6,12],'Advanced Tuck':[6,12],'Straddle':[3,8],'Full':[2,6],
   'Hollow Body':[30,45],'Arme über Kopf':[20,40]};
 function stageRange(e,i){var r=(e.stageT&&e.stageT[i])||STAGE_T[e.ladder[i]];return r?r.slice():[e.tmin||e.target||10,e.tmax||e.target||10]}
@@ -2037,12 +2053,12 @@ function viewStats(){
   var h='<header class="top"><h1>Statistik</h1>'+gearBtn()+'</header>';
   var FN=flameNow(), lvl=FN.l, fn=flameNext(streak,lvl), thisN=weeks[weeks.length-1].n;
   var pct=fn?Math.max(0,Math.min(100,Math.round((streak-fn.from)/(fn.to-fn.from)*100))):100;
-  h+='<section class="card pad flamecard lv'+lvl+'"><div class="flstage lv'+lvl+'">'+flameSvg(streak,70+lvl*9,lvl,FN.rings)+'</div><div class="ft2"><span class="big">'+streak+'</span><b>'+(streak===1?'Woche':'Wochen')+' in Serie</b>'+
-    (FN.carried?'<p class="note" style="margin:2px 0 0">Die Glut glüht noch: Deine Flamme ist nicht erloschen, nur etwas zurückgefallen.</p>':'')+
-    (lvl>0||streak>0?'<div class="flbar" role="img" aria-label="Noch '+fn.n+' Wochen bis zur nächsten Flammenstufe"><i style="width:'+pct+'%"></i></div><p class="note" style="margin:4px 0 0">Noch '+fn.n+(fn.n===1?' Woche':' Wochen')+(fn.ring?' bis zum goldenen Ring':' bis die Flamme wächst')+'</p>':
-      '<p class="note" style="margin:4px 0 0">Schaffe '+goal+' Trainings in einer Woche, dann zündet die Flamme.</p>')+
+  h+='<section class="card pad flamecard lv'+lvl+'"><div class="flstage lv'+lvl+'">'+flameSvg(streak,110+lvl*10,lvl,FN.rings)+'</div><div class="ft2"><div class="flhead"><span class="big">'+streak+'</span> <b>'+(streak===1?'Woche':'Wochen')+' in Serie</b></div>'+
+    (FN.carried?'<p class="flcap">Die Glut glüht noch</p>':'')+
+    (lvl>0||streak>0?'<div class="flbar" role="img" aria-label="Noch '+fn.n+' Wochen bis zur nächsten Flammenstufe"><i style="width:'+pct+'%"></i></div><p class="flcap">'+(fn.ring?'Goldener Ring':'Nächste Flamme')+' in '+fn.n+' Wo.</p>':
+      '<p class="flcap">'+goal+' Trainings diese Woche zünden sie</p>')+
     (function(){var SI=streakInfo(goal);return '<div class="flchips"><span class="wkchip'+(thisN>=goal?' ok':'')+'">Woche '+thisN+'/'+goal+'</span>'+(SI.stock?'<span class="jchip">'+JOKSVG+SI.stock+' Joker</span>':'')+'</div>'})()+
-    '<details class="more"><summary>So zählt die Serie</summary>'+(function(){var SI=streakInfo(goal),J=SI.jokers;return '<p><b>Joker:</b> '+(SI.stock?SI.stock+' bereit'+(SI.stock>=JMAX?' (Vorrat voll)':', der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen')):'der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen'))+(J.length?'. Eingesetzt in KW '+J.map(function(k){return isoWeek(parseYmd(k))}).join(', '):'')+'.</p>'})()+'<p>Eine Woche zählt, wenn du dein Wochenziel von '+goal+' Trainings erreichst. Die laufende Woche bricht die Serie nie. Joker: Alle 4 Wochen, in denen du dein Ziel schaffst, verdienst du einen Joker, höchstens 2 auf Vorrat. Verpasst du eine Woche, setzt die App automatisch einen ein und deine Serie läuft weiter. Krank-Pausen zählen nicht. Die Flamme wächst nach 1, 2, 4, 6, 8, 12, 16 und 26 Wochen, danach gibt es alle 26 Wochen einen goldenen Ring. Fällt eine Woche ohne Joker aus, beginnt die Zählung neu, die Flamme fällt aber nur zwei Stufen pro verpasster Woche zurück.</p></details></div></section>';
+    '</div><details class="flinfo"><summary aria-label="So zählt die Serie">i</summary>'+(function(){var SI=streakInfo(goal),J=SI.jokers;return '<p><b>Joker:</b> '+(SI.stock?SI.stock+' bereit'+(SI.stock>=JMAX?' (Vorrat voll)':', der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen')):'der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen'))+(J.length?'. Eingesetzt in KW '+J.map(function(k){return isoWeek(parseYmd(k))}).join(', '):'')+'.</p>'})()+'<p>Eine Woche zählt ab '+goal+' Trainings. Alle 4 Zielwochen gibt es einen Joker (höchstens 2), er rettet automatisch eine verpasste Woche. Krank-Pausen zählen nicht. Die Flamme wächst nach 1, 2, 4, 6, 8, 12, 16 und 26 Wochen, danach alle 26 Wochen ein goldener Ring. Ohne Joker beginnt die Serie neu, die Flamme fällt aber nur zwei Stufen.</p></details></section>';
   if(!statEx||!getEx(statEx)){
     var wd=cfg.exercises.filter(function(x){return sessionsOf(x.id).length})[0];
     statEx=(wd||cfg.exercises[0]||{}).id;
@@ -2883,7 +2899,7 @@ function mergeScore(e,x){
 function mergeHtml(e){
   var others=cfg.exercises.filter(function(x){return x.id!==e.id&&x.type===e.type});
   if(!others.length) return '';
-  if(mergeFor!==e.id) return '<button class="linkbtn" data-act="mergeopen" data-id="'+e.id+'" style="margin-top:10px">Andere Übung hier als Stufe einfügen</button>';
+  if(mergeFor!==e.id) return others.some(function(x){return mergeScore(e,x)>=2})?'<button class="linkbtn" data-act="mergeopen" data-id="'+e.id+'" style="margin-top:10px">Andere Übung hier als Stufe einfügen</button>':'';
   others=others.map(function(x){return [mergeScore(e,x),x]}).sort(function(a,b){return b[0]-a[0]});
   if(!mergeSt.src&&!mergeSt.none){ if(others[0][0]>=2) mergeSt=mergeDefaults(e,others[0][1]); else mergeSt={none:true} }
   others=others.map(function(p){return p[1]});
@@ -2947,7 +2963,7 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='29.11.2026 (Version 33)';
+var APPVER='29.11.2026 (Version 36)';
 function logicHtml(){
   var st=cfg.settings, cyc=st.cycle||6, g=st.goal||3;
   function sec(t,items){return '<h4>'+t+'</h4><ul>'+items.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
@@ -3065,7 +3081,7 @@ var LIB=[
  {id:'rdip',cat:'Push',name:'Ringdips',type:'reps',ladder:['Negativ','Mit Band','Voller Umfang','Ringe ausgedreht (RTO)'],rmin:5,rmax:10,sets:3,rest:150,goals:['mu'],why:'Stabilität und Kraft für den Muscle-up an den Ringen.',note:'Ringe nah am Körper, oben Arme ganz durchdrücken.'},
  {id:'rsup',cat:'Push',name:'Ringstütz',type:'time',ladder:['Ringe parallel','Ringe ausgedreht (RTO)'],tmin:15,tmax:45,tstep:5,stageT:[[15,45],[10,30]],rest:90,goals:['mu','health'],why:'Stütz-Stabilität, Vorstufe zu Ringdips und Ring-Muscle-up.',note:'Arme gestreckt, Ringe nah am Körper, Schultern tief.'},
  {id:'hspu',cat:'Push',name:'Handstand-Liegestütze – Weg',type:'reps',ladder:['Pike Push-ups','Pike mit Füßen erhöht','Wand-HSPU negativ','Wand-HSPU'],rmin:5,rmax:10,sets:3,rest:120,goals:['hs'],why:'Drückkraft über Kopf, macht den Handstand stabiler.',note:'Kopf vor die Hände ins Dreieck führen.'},
- {id:'hstand',cat:'Skills',name:'Handstand',type:'time',ladder:['Brust zur Wand','Rücken zur Wand (Fersen lösen)','Frei'],tmin:15,tmax:45,tstep:5,skill:true,stageT:[[20,30],[15,30],[5,15]],rest:90,goals:['hs'],why:'Kernübung für dein Ziel.',note:'Linie: Rippen rein, Schultern zu den Ohren schieben. Erst länger halten, dann die nächste Stufe.'},
+ {id:'hstand',cat:'Skills',name:'Handstand',type:'time',ladder:['Brust zur Wand','Rücken zur Wand (Fersen lösen)','Frei'],tmin:15,tmax:45,tstep:5,skill:true,stageT:[[20,45],[15,30],[5,15]],rest:90,goals:['hs'],why:'Kernübung für dein Ziel.',note:'Linie: Rippen rein, Schultern zu den Ohren schieben. Erst länger halten, dann die nächste Stufe.'},
  {id:'flever',cat:'Skills',name:'Front Lever',type:'time',ladder:['Tuck','Advanced Tuck','One-Leg','Straddle','Full'],tmin:8,tmax:15,tstep:1,skill:true,stageT:[[8,15],[6,12],[6,12],[3,8],[2,6]],rest:120,goals:['fl'],why:'Kernübung für dein Ziel.',note:'Arme gestreckt, Schulterblätter nach unten.'},
  {id:'blever',cat:'Skills',name:'Back Lever',type:'time',ladder:['Tuck','Advanced Tuck','Straddle','Full'],tmin:8,tmax:15,tstep:1,skill:true,stageT:[[8,15],[6,12],[3,8],[2,6]],rest:120,goals:['fl'],why:'Gegenstück zum Front Lever. Langsam aufbauen, belastet die Bizepssehne.',note:'Langsam aufbauen, belastet Bizepssehne und Schulter vorn.'},
  {id:'planche',cat:'Skills',name:'Planche',type:'time',ladder:['Planche Lean','Tuck','Advanced Tuck','Straddle'],tmin:8,tmax:15,tstep:1,skill:true,stageT:[[15,30],[8,15],[5,10],[2,6]],rest:120,note:'Schultern weit vor die Hände, Rücken rund schieben.'},
