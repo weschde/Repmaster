@@ -786,6 +786,18 @@ body.obmode .nav{display:none}
 .gbfold[open]>summary{margin-bottom:10px}
 .notefold>summary{justify-content:space-between}.notefold[open]>summary{margin-bottom:8px}
 .notefold .field{background:var(--surface);border-radius:16px;padding:12px;border:1px solid var(--line)}
+
+.flchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.wkchip{display:inline-flex;align-items:center;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent-deep);font:700 12px/1.6 var(--f-body)}
+.wkchip.ok{background:var(--accent);color:#fff}
+.flchips .jchip{margin-left:0}
+/* ---- merge exercises ---- */
+.mergebox{margin-top:12px;padding:12px;border-radius:14px;background:var(--accent-soft);display:grid;gap:8px}
+.mergebox .lt{margin:4px 0 0}
+.mergebox input{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px}
+.mergebox .seg{display:flex;background:var(--surface);border-radius:18px;padding:4px}
+.mergebox .seg button{border-radius:14px;text-align:left;padding:8px 14px;line-height:1.25}
+.mergebox .row .btn{flex:1 1 auto}
 </style>
 
 <div id="splash" role="dialog" aria-label="Begrüßung"><div class="glow"></div><svg id="spl-fig" viewBox="30 0 140 180" aria-hidden="true" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M44 176V60M156 176V60" stroke-width="3" opacity=".28"/><path d="M34 60H166" stroke-width="6" stroke="#8EF0E6"/><circle id="spl-ping" cx="100" cy="60" r="4" stroke="#8EF0E6" stroke-width="2" opacity="0"/><polyline id="spl-ll" stroke-width="5.5" points="0,0 0,0 0,0"/><polyline id="spl-lr" stroke-width="5.5" points="0,0 0,0 0,0"/><polyline id="spl-torso" stroke-width="6" points="0,0 0,0"/><polyline id="spl-sh" stroke-width="6" points="0,0 0,0"/><polyline id="spl-al" stroke="#fff" stroke-width="5" points="0,0 0,0 0,0"/><polyline id="spl-ar" stroke="#fff" stroke-width="5" points="0,0 0,0 0,0"/><circle id="spl-head" r="8.5" fill="#fff" stroke="#00A19B" stroke-width="2" cx="0" cy="0"/></svg><div class="wm" aria-label="Repmaster"><span class="r" style="--i:0">R</span><span class="r" style="--i:1">e</span><span class="r" style="--i:2">p</span><span class="m" style="--i:3">m</span><span class="m" style="--i:4">a</span><span class="m" style="--i:5">s</span><span class="m" style="--i:6">t</span><span class="m" style="--i:7">e</span><span class="m" style="--i:8">r</span></div><div class="ul"></div><h1 class="tx" id="spl-h"></h1><small>Tippen zum Überspringen</small></div>
@@ -2027,10 +2039,10 @@ function viewStats(){
   var pct=fn?Math.max(0,Math.min(100,Math.round((streak-fn.from)/(fn.to-fn.from)*100))):100;
   h+='<section class="card pad flamecard lv'+lvl+'"><div class="flstage lv'+lvl+'">'+flameSvg(streak,70+lvl*9,lvl,FN.rings)+'</div><div class="ft2"><span class="big">'+streak+'</span><b>'+(streak===1?'Woche':'Wochen')+' in Serie</b>'+
     (FN.carried?'<p class="note" style="margin:2px 0 0">Die Glut glüht noch: Deine Flamme ist nicht erloschen, nur etwas zurückgefallen.</p>':'')+
-    (lvl>0||streak>0?'<div class="flbar" role="img" aria-label="Noch '+fn.n+' Wochen bis zur nächsten Flammenstufe"><i style="width:'+pct+'%"></i></div><p class="note" style="margin:4px 0 0">Noch '+fn.n+(fn.n===1?' Woche':' Wochen')+(fn.ring?' bis zum nächsten goldenen Ring':' bis die Flamme wächst')+' · diese Woche '+thisN+'/'+goal+'</p>':
-      '<p class="note" style="margin:4px 0 0">Erreiche dein Wochenziel von '+goal+' Trainings, dann zündet die Flamme.</p>')+
-    (function(){var SI=streakInfo(goal),J=SI.jokers,h2='<p class="joker jstock">'+JOKSVG+'<span>'+(SI.stock?'<b>'+SI.stock+(SI.stock===1?' Joker':' Joker')+'</b> bereit'+(SI.stock>=JMAX?' (voll)':' · nächster nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen')):'Nächster Joker nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen'))+'</span></p>';return h2+(J.length?'<p class="joker">Joker eingesetzt: '+J.map(function(k){return 'KW '+isoWeek(parseYmd(k))}).join(', ')+'</p>':'')})()+
-    '<details class="more"><summary>So zählt die Serie</summary><p>Eine Woche zählt, wenn du dein Wochenziel von '+goal+' Trainings erreichst. Die laufende Woche bricht die Serie nie. Joker: Alle 4 Wochen, in denen du dein Ziel schaffst, verdienst du einen Joker, höchstens 2 auf Vorrat. Verpasst du eine Woche, setzt die App automatisch einen ein und deine Serie läuft weiter. Krank-Pausen zählen nicht. Die Flamme wächst nach 1, 2, 4, 6, 8, 12, 16 und 26 Wochen, danach gibt es alle 26 Wochen einen goldenen Ring. Fällt eine Woche ohne Joker aus, beginnt die Zählung neu, die Flamme fällt aber nur zwei Stufen pro verpasster Woche zurück.</p></details></div></section>';
+    (lvl>0||streak>0?'<div class="flbar" role="img" aria-label="Noch '+fn.n+' Wochen bis zur nächsten Flammenstufe"><i style="width:'+pct+'%"></i></div><p class="note" style="margin:4px 0 0">Noch '+fn.n+(fn.n===1?' Woche':' Wochen')+(fn.ring?' bis zum goldenen Ring':' bis die Flamme wächst')+'</p>':
+      '<p class="note" style="margin:4px 0 0">Schaffe '+goal+' Trainings in einer Woche, dann zündet die Flamme.</p>')+
+    (function(){var SI=streakInfo(goal);return '<div class="flchips"><span class="wkchip'+(thisN>=goal?' ok':'')+'">Woche '+thisN+'/'+goal+'</span>'+(SI.stock?'<span class="jchip">'+JOKSVG+SI.stock+' Joker</span>':'')+'</div>'})()+
+    '<details class="more"><summary>So zählt die Serie</summary>'+(function(){var SI=streakInfo(goal),J=SI.jokers;return '<p><b>Joker:</b> '+(SI.stock?SI.stock+' bereit'+(SI.stock>=JMAX?' (Vorrat voll)':', der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen')):'der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen'))+(J.length?'. Eingesetzt in KW '+J.map(function(k){return isoWeek(parseYmd(k))}).join(', '):'')+'.</p>'})()+'<p>Eine Woche zählt, wenn du dein Wochenziel von '+goal+' Trainings erreichst. Die laufende Woche bricht die Serie nie. Joker: Alle 4 Wochen, in denen du dein Ziel schaffst, verdienst du einen Joker, höchstens 2 auf Vorrat. Verpasst du eine Woche, setzt die App automatisch einen ein und deine Serie läuft weiter. Krank-Pausen zählen nicht. Die Flamme wächst nach 1, 2, 4, 6, 8, 12, 16 und 26 Wochen, danach gibt es alle 26 Wochen einen goldenen Ring. Fällt eine Woche ohne Joker aus, beginnt die Zählung neu, die Flamme fällt aber nur zwei Stufen pro verpasster Woche zurück.</p></details></div></section>';
   if(!statEx||!getEx(statEx)){
     var wd=cfg.exercises.filter(function(x){return sessionsOf(x.id).length})[0];
     statEx=(wd||cfg.exercises[0]||{}).id;
@@ -2852,6 +2864,69 @@ function viewHistory(){
   h+='<p class="note" style="text-align:center;margin:4px 0 16px">▲ ▼ vergleicht jede Übung mit dem vorherigen Training auf derselben Stufe.</p>';
   return h;
 }
+/* merge another exercise into this one as a stage: its sets move over, the other exercise disappears.
+   Typical case: an own "Handstand Back to Wall" becomes the stage "Rücken zur Wand" of Handstand, so the app sees the whole progression. */
+var mergeFor=null, mergeSt={};
+function mergeDefaults(e,src){
+  var L=libById(libIdOf(e)), miss=L?L.ladder.filter(function(st){return e.ladder.indexOf(st)<0}):[];
+  var words=e.name.toLowerCase().split(/\s+/), strip=src.name.split(/\s+/).filter(function(w){return words.indexOf(w.toLowerCase())<0}).join(' ')||src.name;
+  var name=miss.length?miss[0]:strip, pos=e.level+1;
+  if(L&&miss.length){var li=L.ladder.indexOf(miss[0]);pos=0;for(var i=0;i<li;i++){var j=e.ladder.indexOf(L.ladder[i]);if(j>=0)pos=j+1}}
+  return {src:src.id,name:name,pos:Math.min(pos,e.ladder.length),lvl:Math.min(pos,e.ladder.length),sugg:miss.concat([strip]).filter(function(x,i,a){return a.indexOf(x)===i})};
+}
+/* how likely x is a variant of e: shared name words with e's name and stages, own exercises first */
+function mergeScore(e,x){
+  var L=libById(libIdOf(e)), pool=(e.name+' '+e.ladder.join(' ')+' '+(L?L.name+' '+L.ladder.join(' '):'')).toLowerCase().split(/[^a-zäöüß]+/);
+  var sc=0; x.name.toLowerCase().split(/[^a-zäöüß]+/).forEach(function(w){if(w.length>2&&pool.indexOf(w)>=0)sc+=2});
+  if(!libById(libIdOf(x))) sc+=1; if((cfg.core||[]).indexOf(x.id)>=0) sc-=3; return sc;
+}
+function mergeHtml(e){
+  var others=cfg.exercises.filter(function(x){return x.id!==e.id&&x.type===e.type});
+  if(!others.length) return '';
+  if(mergeFor!==e.id) return '<button class="linkbtn" data-act="mergeopen" data-id="'+e.id+'" style="margin-top:10px">Andere Übung hier als Stufe einfügen</button>';
+  others=others.map(function(x){return [mergeScore(e,x),x]}).sort(function(a,b){return b[0]-a[0]});
+  if(!mergeSt.src&&!mergeSt.none){ if(others[0][0]>=2) mergeSt=mergeDefaults(e,others[0][1]); else mergeSt={none:true} }
+  others=others.map(function(p){return p[1]});
+  var M=mergeSt, src=getEx(M.src);
+  if(!src) return '<div class="mergebox"><b>Andere Übung als Stufe einfügen</b><p class="note" style="margin:0">Hast du eine Variante von „'+esc(e.name)+'“ als eigene Übung angelegt? Wähle sie aus, dann werden ihre Sätze eine Stufe dieser Leiter.</p><p class="lt">Welche Übung?</p><div class="seg wrapseg" role="group" aria-label="Übung">'+others.map(function(x){return '<button aria-pressed="false" data-act="msrc" data-id="'+e.id+'" data-v="'+x.id+'">'+esc(x.name)+'</button>'}).join('')+'</div><div class="row" style="justify-content:flex-start"><button class="btn" data-act="mergeclose">Abbrechen</button></div></div>';
+  var lad=e.ladder.slice(); lad.splice(M.pos,0,M.name||'Neue Stufe');
+  var n=0; dayKeys().forEach(function(k){n+=setsOn(k,src.id).length});
+  var h='<div class="mergebox"><b>Andere Übung als Stufe einfügen</b><p class="note" style="margin:0">Ihre Sätze werden Teil von „'+esc(e.name)+'“. So sieht die App deinen ganzen Fortschritt und schlägt den Aufstieg zur nächsten Stufe vor.</p>'+
+    '<p class="lt">Welche Übung?</p><div class="seg wrapseg" role="group" aria-label="Übung">'+others.map(function(x){return '<button aria-pressed="'+(x.id===src.id)+'" data-act="msrc" data-id="'+e.id+'" data-v="'+x.id+'">'+esc(x.name)+'</button>'}).join('')+'</div>'+
+    '<p class="lt">Name der Stufe</p><input id="m-name" type="text" list="m-sugg" value="'+esc(M.name)+'"><datalist id="m-sugg">'+(M.sugg||[]).map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>'+
+    '<p class="lt">An welcher Stelle?</p><div class="seg wrapseg" role="group" aria-label="Position">'+e.ladder.concat(['']).map(function(st,i){return '<button aria-pressed="'+(M.pos===i)+'" data-act="mpos" data-id="'+e.id+'" data-v="'+i+'">'+(i===0?'Ganz vorn':'Nach „'+esc(e.ladder[i-1])+'“')+'</button>'}).join('')+'</div>'+
+    '<p class="lt">Danach trainierst du gerade</p><div class="seg wrapseg" role="group" aria-label="Aktuelle Stufe">'+lad.map(function(st,i){return '<button aria-pressed="'+(M.lvl===i)+'" data-act="mlvl" data-id="'+e.id+'" data-v="'+i+'">'+esc(st)+'</button>'}).join('')+'</div>'+
+    '<p class="note" style="margin:0">Neue Reihenfolge: '+lad.map(esc).join(' → ')+'. '+n+(n===1?' Satz':' Sätze')+' aus „'+esc(src.name)+'“ wandern hierher, „'+esc(src.name)+'“ verschwindet aus Liste und Plan. Das lässt sich nicht rückgängig machen, eine Sicherung vorher schadet nicht.</p>'+
+    '<div class="row" style="gap:8px;justify-content:flex-start;flex-wrap:wrap">'+(M.ask?'<button class="btn primary" data-act="mergego" data-id="'+e.id+'">Ja, zusammenführen</button>':'<button class="btn primary" data-act="mergeask" data-id="'+e.id+'">Zusammenführen</button>')+'<button class="btn" data-act="mergeclose">Abbrechen</button></div></div>';
+  return h;
+}
+function doMerge(e){
+  var M=mergeSt, src=getEx(M.src); if(!src||src.id===e.id) return;
+  var name=(M.name||'').trim()||src.name, pos=Math.max(0,Math.min(M.pos,e.ladder.length));
+  if(e.ladder.indexOf(name)>=0) name=name+' (2)';
+  var first=null, last=null;
+  dayKeys().forEach(function(k){(days[k].sets||[]).forEach(function(x){if(x.e===src.id){x.e=e.id;x.n=e.name;x.s=name;if(!first)first=k;last=k}});if(days[k].fb&&days[k].fb[src.id]&&!days[k].fb[e.id]){days[k].fb[e.id]=days[k].fb[src.id]}saveDay(k)});
+  var oldLevel=e.level;
+  e.ladder.splice(pos,0,name);
+  if(e.stageT){var r=STAGE_T[name]||(src.type==='time'?[src.tmin||src.target||10,src.tmax||(src.target||10)+10]:null);e.stageT.splice(pos,0,r||[e.tmin||10,e.tmax||30])}
+  var lvl=Math.max(0,Math.min(M.lvl,e.ladder.length-1));
+  e.level=lvl;
+  if(lvl===pos){
+    if(e.type==='time'){var rr=stageRange(e,lvl);if(!STAGE_T[name]&&!(e.stageT&&e.stageT[lvl])){rr=[src.tmin||src.target||rr[0],src.tmax||rr[1]]}e.tmin=rr[0];e.tmax=rr[1];e.target=Math.max(rr[0],Math.min(rr[1],src.target||rr[0]))}
+    else if(e.type==='reps'){e.rmin=src.rmin||e.rmin;e.rmax=src.rmax||e.rmax}
+    else {e.peak=src.peak||e.peak;e.base=src.base||e.base;e.series=src.series||e.series}
+    e.stageSince=first||todayKey();
+  } else if(lvl!==oldLevel+(pos<=oldLevel?1:0)){e.stageSince=todayKey();if(e.type==='time'){var r2=stageRange(e,lvl);e.tmin=r2[0];e.tmax=r2[1];e.target=r2[0]}}
+  delete e.bridge;
+  (e.up=e.up||[]).push({d:todayKey(),s:name});
+  UNITS().concat(['A','B','F']).filter(function(w,i,a){return a.indexOf(w)===i}).forEach(function(w){var pl=cfg.plan[w];if(!pl)return;var i=pl.indexOf(src.id);if(i<0)return;if(pl.indexOf(e.id)>=0)pl.splice(i,1);else pl[i]=e.id});
+  Object.keys(days).forEach(function(k){var d=days[k];if(d.custom){var i=d.custom.indexOf(src.id);if(i>=0){if(d.custom.indexOf(e.id)>=0)d.custom.splice(i,1);else d.custom[i]=e.id;saveDay(k)}}});
+  cfg.exercises=cfg.exercises.filter(function(x){return x.id!==src.id});
+  if(cfg.core) cfg.core=cfg.core.filter(function(x){return x!==src.id});
+  if(cfg.keep) cfg.keep=cfg.keep.filter(function(x){return x!==src.id});
+  saveCfg();
+  return name;
+}
 function editForm(e){
   return '<div class="form">'+
     '<div class="field"><label for="f-name">Name</label><input id="f-name" type="text" value="'+esc(e.name)+'"></div>'+
@@ -2866,12 +2941,13 @@ function editForm(e){
     '<div class="field"><label for="f-note">Notiz zur Übung</label><textarea id="f-note">'+esc(e.note||'')+'</textarea></div>'+
     '<div class="row"><button class="btn primary" data-act="fsave" data-id="'+e.id+'">Speichern</button>'+
     '<button class="btn" data-act="fcancel">Abbrechen</button>'+
+    '</div>'+mergeHtml(e)+'<div class="row" style="margin-top:10px">'+
     (confirmDel===e.id?'<button class="btn danger" data-act="fdel" data-id="'+e.id+'">Wirklich löschen</button>':'<button class="btn danger" data-act="fdelask" data-id="'+e.id+'">Löschen</button>')+
     '</div></div>';
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='29.11.2026 (Version 32)';
+var APPVER='29.11.2026 (Version 33)';
 function logicHtml(){
   var st=cfg.settings, cyc=st.cycle||6, g=st.goal||3;
   function sec(t,items){return '<h4>'+t+'</h4><ul>'+items.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
@@ -4052,6 +4128,15 @@ document.addEventListener('click',function(ev){
       if(e.type==='time'){e.target=e.target||10;e.beat=e.beat||2}
       editId=null; saveCfg(); break;
     case 'fdelask': confirmDel=id; break;
+    case 'mergeopen': mergeFor=id; mergeSt={}; break;
+    case 'mergeclose': mergeFor=null; mergeSt={}; break;
+    case 'msrc': if(e){var ms=getEx(v);if(ms)mergeSt=mergeDefaults(e,ms)} break;
+    case 'mpos': var mn=$('#m-name');if(mn)mergeSt.name=mn.value;mergeSt.pos=+v;mergeSt.lvl=+v;mergeSt.ask=false; break;
+    case 'mlvl': var mn2=$('#m-name');if(mn2)mergeSt.name=mn2.value;mergeSt.lvl=+v; break;
+    case 'mergeask': var mn3=$('#m-name');if(mn3)mergeSt.name=mn3.value;mergeSt.ask=true; break;
+    case 'mergego':
+      if(e){var mn4=$('#m-name');if(mn4)mergeSt.name=mn4.value;var srcN=(getEx(mergeSt.src)||{}).name,nm2=doMerge(e);mergeFor=null;mergeSt={};editId=null;showToast('„'+srcN+'“ ist jetzt die Stufe „'+nm2+'“')}
+      break;
     case 'fdel':
       cfg.exercises=cfg.exercises.filter(function(x){return x.id!==id});
       UNITS().forEach(function(w){cfg.plan[w]=(cfg.plan[w]||[]).filter(function(x){return x!==id})});
