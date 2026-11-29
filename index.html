@@ -1733,6 +1733,15 @@ function suggestFor(e){
   if(e.type==='time') return sugTime(e,k);
   return sugReps(e,k);
 }
+/* stage entries in e.up only for stages really reached: drop stages above the current level (stepped back down) and keep one entry per stage (the latest) */
+function cleanUps(e){
+  if(!e.up||!e.ladder) return false;
+  var n=e.up.length, seen={}, out=[];
+  for(var i=e.up.length-1;i>=0;i--){var u=e.up[i],ix=e.ladder.indexOf(u.s);
+    if(ix>=0){if(ix>e.level||seen[u.s])continue;seen[u.s]=1}
+    out.unshift(u)}
+  e.up=out; return out.length!==n;
+}
 function applySug(e,s){
   var t=todayKey();
   function up(x){e.up=e.up||[];e.up.push({d:t,s:x})}
@@ -1744,7 +1753,7 @@ function applySug(e,s){
   else if(s.kind==='target'){e.target=s.to;if(s.raise)e.tmax=s.to;up('Ziel '+s.to+' s')}
   else if(s.kind==='weight'){e.wt=s.to;delete draft[e.id];up(s.to+' kg')}
   else if(s.kind==='rmax'){e.rmin+=2;e.rmax+=2;up(e.rmin+'–'+e.rmax+' Wdh')}
-  e.evalDay=s.day;
+  e.evalDay=s.day; cleanUps(e);
   saveCfg();
 }
 /* ---------- roadmap: all stages of an exercise, where you are, and a rough forecast for the next one ---------- */
@@ -2963,7 +2972,7 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='29.11.2026 (Version 36)';
+var APPVER='29.11.2026 (Version 37)';
 function logicHtml(){
   var st=cfg.settings, cyc=st.cycle||6, g=st.goal||3;
   function sec(t,items){return '<h4>'+t+'</h4><ul>'+items.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
@@ -3890,7 +3899,7 @@ document.addEventListener('click',function(ev){
       if(nl!==e.level){
         e.level=nl;e.stageSince=ymd(new Date());
         if(d>0){e.up=(e.up||[]);e.up.push({d:ymd(new Date()),s:e.ladder[nl]})}
-        saveCfg();
+        cleanUps(e); saveCfg();
       }
       break;
     case 'adj':
@@ -4597,7 +4606,7 @@ document.addEventListener('change',function(ev){
 });
 
 render(); renderDock();
-initStore().catch(function(){}).then(function(){loading=false;autoOpened=false;if(!cfg.jokerFrom){var jm=monday(new Date());jm.setDate(jm.getDate()+7);cfg.jokerFrom=ymd(jm);if(cfg.jokerSeen==null)cfg.jokerSeen=streakInfo(cfg.settings.goal||3).stock;saveCfg()}if(!cfg.onboarded){if(dayKeys().length){cfg.onboarded=true;saveCfg()}else{ob=obNew(false);obStep=0}}autoApply();if(cfg.flameSeen==null&&dayKeys().length){var F0=flameNow();cfg.flameSeen=F0.l;saveCfg()}render()});
+initStore().catch(function(){}).then(function(){loading=false;autoOpened=false;if(cfg.exercises&&cfg.exercises.filter(cleanUps).length)saveCfg();if(!cfg.jokerFrom){var jm=monday(new Date());jm.setDate(jm.getDate()+7);cfg.jokerFrom=ymd(jm);if(cfg.jokerSeen==null)cfg.jokerSeen=streakInfo(cfg.settings.goal||3).stock;saveCfg()}if(!cfg.onboarded){if(dayKeys().length){cfg.onboarded=true;saveCfg()}else{ob=obNew(false);obStep=0}}autoApply();if(cfg.flameSeen==null&&dayKeys().length){var F0=flameNow();cfg.flameSeen=F0.l;saveCfg()}render()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&autoApply()){render()}});
 (function(){
   var view=$('#view');
