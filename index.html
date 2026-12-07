@@ -842,6 +842,20 @@ body.obmode .nav{display:none}
 .spk .sv b{font:600 15px var(--f-num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spk .tr{font:700 12px var(--f-num);color:var(--muted)}.spk .tr.up{color:var(--accent-deep)}
 .spk .snew{font-size:12px;line-height:1.3;color:var(--muted);height:38px;margin:auto 0 6px;padding-top:8px;display:flex;align-items:center}
+.fldots{justify-content:center;gap:7px;margin-top:14px}
+.fldots .wdt i{width:12px;height:12px;border-width:1.5px}.fldots .wdt small{font-size:9px;opacity:.8}
+.fldots .wdt.cur i{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--accent)}
+.flinfo .wleg{justify-content:flex-start}
+.tact{display:flex;align-items:center;gap:8px}
+.xbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px var(--f-body);box-shadow:var(--shadow);animation:xIn .35s cubic-bezier(.2,.8,.2,1) both}
+.xbtn svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
+.xbtn:active{transform:scale(.96)}
+ #xfloat{position:fixed;z-index:40;white-space:nowrap;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-140%);opacity:0;pointer-events:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px 0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px var(--f-body);box-shadow:0 10px 28px -8px rgba(0,0,0,.35);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#xfloat.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#xfloat svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
+@keyframes xIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+.news h2{margin-bottom:6px}.news ul{margin:0;padding-left:18px;display:grid;gap:6px}.news li{font-size:14px;line-height:1.45}
+.bkrow{display:flex;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px}
 </style>
 
 <div id="splash" role="dialog" aria-label="Begrüßung"><div class="glow"></div><svg id="spl-fig" viewBox="30 0 140 180" aria-hidden="true" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M44 176V60M156 176V60" stroke-width="3" opacity=".28"/><path d="M34 60H166" stroke-width="6" stroke="#8EF0E6"/><circle id="spl-ping" cx="100" cy="60" r="4" stroke="#8EF0E6" stroke-width="2" opacity="0"/><polyline id="spl-ll" stroke-width="5.5" points="0,0 0,0 0,0"/><polyline id="spl-lr" stroke-width="5.5" points="0,0 0,0 0,0"/><polyline id="spl-torso" stroke-width="6" points="0,0 0,0"/><polyline id="spl-sh" stroke-width="6" points="0,0 0,0"/><polyline id="spl-al" stroke="#fff" stroke-width="5" points="0,0 0,0 0,0"/><polyline id="spl-ar" stroke="#fff" stroke-width="5" points="0,0 0,0 0,0"/><circle id="spl-head" r="8.5" fill="#fff" stroke="#00A19B" stroke-width="2" cx="0" cy="0"/></svg><div class="wm" aria-label="Repmaster"><span class="r" style="--i:0">R</span><span class="r" style="--i:1">e</span><span class="r" style="--i:2">p</span><span class="m" style="--i:3">m</span><span class="m" style="--i:4">a</span><span class="m" style="--i:5">s</span><span class="m" style="--i:6">t</span><span class="m" style="--i:7">e</span><span class="m" style="--i:8">r</span></div><div class="ul"></div><h1 class="tx" id="spl-h"></h1><small>Tippen zum Überspringen</small></div>
@@ -993,7 +1007,7 @@ function saveDay(k){
 function noteStore(){var n=$('#store-note');if(n)n.textContent=storeText()}
 function storeText(){
   if(saveErr) return 'Speichern hat nicht geklappt. Die Daten liegen noch auf diesem Gerät.';
-  return mode==='cloud'?'Gespeichert in deinem Claude-Konto. Nur du siehst diese Daten.':'Gespeichert nur auf diesem Gerät, weil dein Konto gerade nicht erreichbar war.';
+  return mode==='cloud'?'Gespeichert in deinem Claude-Konto. Nur du siehst diese Daten.':'Gespeichert auf diesem Gerät, in diesem Browser.';
 }
 async function initStore(){
   var ok=false;
@@ -2129,9 +2143,9 @@ function viewStats(){
     (FN.carried?'<p class="flcap">Die Glut glüht noch</p>':'')+
     (lvl>0||streak>0?'<div class="flbar" role="img" aria-label="Noch '+fn.n+' Wochen bis zur nächsten Flammenstufe"><i style="width:'+pct+'%"></i></div><p class="flcap">'+(fn.ring?'Goldener Ring':'Nächste Flamme')+' in '+fn.n+' Wo.</p>':
       '<p class="flcap">'+goal+' Trainings diese Woche zünden sie</p>')+
-    (function(){var SI=streakInfo(goal);return '<div class="flchips"><span class="wkchip'+(thisN>=goal?' ok':'')+'">Woche '+thisN+'/'+goal+'</span>'+(SI.stock?'<span class="jchip">'+JOKSVG+SI.stock+' Joker</span>':'')+'</div>'})()+
-    '</div><details class="flinfo"><summary aria-label="So zählt die Serie">i</summary>'+(function(){var SI=streakInfo(goal),J=SI.jokers;return '<p><b>Joker:</b> '+(SI.stock?SI.stock+' bereit'+(SI.stock>=JMAX?' (Vorrat voll)':', der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen')):'der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen'))+(J.length?'. Eingesetzt in KW '+J.map(function(k){return isoWeek(parseYmd(k))}).join(', '):'')+'.</p>'})()+'<p>Eine Woche zählt ab '+goal+' Trainings. Alle 4 Zielwochen gibt es einen Joker (höchstens 2), er rettet automatisch eine verpasste Woche. Krank-Pausen zählen nicht. Die Flamme wächst nach 1, 2, 4, 6, 8, 12, 16 und 26 Wochen, danach alle 26 Wochen ein goldener Ring. Ohne Joker beginnt die Serie neu, die Flamme fällt aber nur zwei Stufen.</p></details></section>';
-  if(statTab==='over') return h+consistencyBlock(goal)+balanceBlock();
+    (function(){var SI=streakInfo(goal);return '<div class="flchips"><span class="wkchip'+(thisN>=goal?' ok':'')+'">Woche '+thisN+'/'+goal+'</span>'+(SI.stock?'<span class="jchip">'+JOKSVG+SI.stock+' Joker</span>':'')+'</div>'})()+weekDots(goal)+
+    '</div><details class="flinfo"><summary aria-label="So zählt die Serie">i</summary>'+(function(){var SI=streakInfo(goal),J=SI.jokers;return '<p><b>Joker:</b> '+(SI.stock?SI.stock+' bereit'+(SI.stock>=JMAX?' (Vorrat voll)':', der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen')):'der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen'))+(J.length?'. Eingesetzt in KW '+J.map(function(k){return isoWeek(parseYmd(k))}).join(', '):'')+'.</p>'})()+'<p class="wleg"><span class="wdt hit"><i></i></span> Ziel erreicht <span class="wdt part"><i></i></span> trainiert <span class="wdt jok"><i></i></span> Joker <span class="wdt pau"><i></i></span> Pause</p>'+(bestStreak(goal)>1?'<p>Längste Serie bisher: <b>'+bestStreak(goal)+' Wochen</b>.</p>':'')+'<p>Eine Woche zählt ab '+goal+' Trainings. Alle 4 Zielwochen gibt es einen Joker (höchstens 2), er rettet automatisch eine verpasste Woche. Krank-Pausen zählen nicht. Die Flamme wächst nach 1, 2, 4, 6, 8, 12, 16 und 26 Wochen, danach alle 26 Wochen ein goldener Ring. Ohne Joker beginnt die Serie neu, die Flamme fällt aber nur zwei Stufen.</p></details></section>';
+  if(statTab==='over') return h+balanceBlock();
   h=h0;
   if(!statEx||!getEx(statEx)){
     var wd=cfg.exercises.filter(function(x){return sessionsOf(x.id).length})[0];
@@ -2164,6 +2178,21 @@ function viewStats(){
   return h+'</section>';
 }
 /* Konstanz: one dot per week since the first training, no averages diluted by weeks before you started */
+/* the last weeks as quiet dots inside the flame card (replaces the old Konstanz card) */
+function weekDots(goal){
+  var ks=dayKeys(); if(!ks.length) return '';
+  var cur=monday(new Date()), first=monday(parseYmd(ks[0])), n=Math.min(8,Math.round((cur-first)/604800000)+1), W=weeksData(n), J=streakInfo(goal).jokers;
+  return '<div class="wdots fldots" role="img" aria-label="Letzte '+n+' Wochen">'+W.map(function(w){
+    var c=w.cur?(w.n>=goal?'hit cur':'cur'):w.n>=goal?'hit':J.indexOf(w.key)>=0?'jok':pausedWeek(w.key)?'pau':w.n>0?'part':'none';
+    return '<span class="wdt '+c+'" title="KW '+w.wk+': '+w.n+' Trainings"><i></i><small>'+w.wk+'</small></span>'}).join('')+'</div>';
+}
+function bestStreak(goal){
+  var ks=dayKeys(); if(!ks.length) return 0;
+  var cur=monday(new Date()), first=monday(parseYmd(ks[0])), n=Math.round((cur-first)/604800000)+1, W=weeksData(Math.min(n,52));
+  var J=streakInfo(goal).jokers, best=0, run=0;
+  W.filter(function(w){return !w.cur}).forEach(function(w){if(w.n>=goal||J.indexOf(w.key)>=0){run++;if(run>best)best=run}else if(pausedWeek(w.key)){}else run=0});
+  return Math.max(best,streakWeeks(goal));
+}
 function consistencyBlock(goal){
   var ks=dayKeys(); if(!ks.length) return '';
   var cur=monday(new Date()), first=monday(parseYmd(ks[0])), n=Math.round((cur-first)/604800000)+1, W=weeksData(Math.min(n,52));
@@ -2446,6 +2475,17 @@ function deloadInfo(){
   if(st.length<2&&!pj.length&&!long) return null;
   return {st:st,pj:pj,long:long&&st.length<2&&!pj.length};
 }
+var persistState=null; /* null unknown, true granted, false refused, 'na' not supported */
+function askPersist(){
+  try{
+    if(!(navigator.storage&&navigator.storage.persist)){persistState='na';return}
+    navigator.storage.persisted().then(function(p){
+      if(p){persistState=true;return}
+      return navigator.storage.persist().then(function(r){persistState=!!r;if(tab==='settings')render()});
+    }).catch(function(){persistState='na'});
+  }catch(e){persistState='na'}
+}
+function canShareFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.json',{type:'application/json'})]}))}catch(e){return false}}
 function backupDue(){
   if(mode==='cloud'||!dayKeys().length) return false;
   var lb=cfg.settings.lastBackup; if(!lb) return true;
@@ -2642,6 +2682,16 @@ function freeStart(fk){
 }
 /* ---------- thumb bar: the next action of the open exercise, at the bottom of the screen, shown only while the real button is out of view ---------- */
 var nbObs=null;
+/* "Abbrechen" floats at the top centre once its header button has scrolled away */
+var xObs=null;
+function xFloatSync(){
+  var fl=document.getElementById('xfloat'); if(xObs){xObs.disconnect();xObs=null}
+  var src=tab==='today'?document.querySelector('.top .xbtn'):null;
+  if(!src){if(fl)fl.classList.remove('show');return}
+  if(!fl){fl=document.createElement('button');fl.id='xfloat';fl.type='button';fl.setAttribute('data-act','unstart');
+    fl.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Training abbrechen';document.body.appendChild(fl)}
+  if('IntersectionObserver' in window){xObs=new IntersectionObserver(function(en){fl.classList.toggle('show',!en[0].isIntersecting)});xObs.observe(src)}
+}
 function nextBarSync(){
   var bar=$('#nextbar'); if(nbObs){nbObs.disconnect();nbObs=null}
   var show=tab==='today'&&obStep==null&&tourI==null&&openId&&!T&&!holdPend;
@@ -2656,6 +2706,12 @@ function nextBarSync(){
   else bar.hidden=false;
 }
 /* start screen: before the first set of the day only which unit is due, and one button */
+function newsCard(){
+  var seen=cfg.seenVer||0; if(seen>=APPNUM) return '';
+  var items=[]; for(var v=APPNUM;v>seen&&v>APPNUM-3;v--) (NEWS[v]||[]).forEach(function(t){items.push(t)});
+  if(!items.length) return '';
+  return '<section class="card pad news"><h2>Neu in Version '+APPNUM+'</h2><ul>'+items.slice(0,5).map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn small" data-act="newsok">Alles klar</button></div></section>';
+}
 function startScreen(wt,list,fk){
   var pm=dayKeys().filter(function(k){return days[k].plan===wt&&k<fk}).slice(-6).map(dayMinutes).filter(Boolean);
   var avgM=pm.length?Math.round(pm.reduce(function(a,b){return a+b},0)/pm.length/5)*5:unitEst(wt);
@@ -2673,6 +2729,7 @@ function startScreen(wt,list,fk){
     '</section>';
   h+='<p class="st-row">'+((sw>0||F.l>0)?'<button class="flm" data-act="tab" data-v="stats" aria-label="Flamme ansehen">'+flameSvg(sw,24,F.l,F.rings)+'</button><span><b>'+sw+'</b>'+(sw===1?' Woche':' Wochen')+' in Serie</span><span aria-hidden="true">·</span>':'')+'<span>diese Woche <b>'+wk+'</b>/'+goal+'</span>'+jokerChip(goal)+'</p>';
   h+='<div class="st-sub"><button class="linkbtn" data-act="tedit">Heute anpassen</button></div>';
+  h+=newsCard();
   h+=recapTeaser();
   if(nh) h+='<p class="st-note">'+nh+(nh===1?' Hinweis wartet':' Hinweise warten')+' im Training auf dich.</p>';
   return h;
@@ -2680,7 +2737,8 @@ function startScreen(wt,list,fk){
 function viewToday(){
   var wt=weekType();
   var list=todayIds().map(getEx).filter(Boolean);
-  var h='<header class="top"><div class="ttl"><h1>Heute</h1><span class="date">'+esc(labelDate(new Date()))+'</span></div>'+gearBtn()+'</header>';
+  var tk0=todayKey(), canUndo=cfg.startedDay===tk0&&!todaySets().length&&!T&&!(days[tk0]&&days[tk0].end);
+  var h='<header class="top"><div class="ttl"><h1>Heute</h1><span class="date">'+esc(labelDate(new Date()))+'</span></div><div class="tact">'+(canUndo?'<button class="xbtn" data-act="unstart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Abbrechen</button>':'')+gearBtn()+'</div></header>';
   var fk=todayKey();
   var finished=!!(days[fk]&&days[fk].end&&(days[fk].sets||[]).length);
   if(finished){
@@ -2784,7 +2842,7 @@ function viewToday(){
   if(backupDue()){
     nx++;
     var lb=cfg.settings.lastBackup;
-    gb+='<section class="card pad"><h2>Sicherung fällig</h2><p>'+(lb?'Deine letzte Sicherung ist '+Math.floor((parseYmd(todayKey())-parseYmd(lb))/86400000)+' Tage alt.':'Du hast noch keine Sicherung erstellt.')+' Deine Daten liegen nur in diesem Browser.</p><div class="row" style="margin-top:10px"><button class="btn primary" data-act="export">Jetzt sichern</button></div></section>';
+    gb+='<section class="card pad"><h2>Sicherung fällig</h2><p>'+(lb?'Deine letzte Sicherung ist '+Math.floor((parseYmd(todayKey())-parseYmd(lb))/86400000)+' Tage alt.':'Du hast noch keine Sicherung erstellt.')+' Deine Daten liegen nur in diesem Browser.</p><div class="row" style="margin-top:10px"><button class="btn primary" data-act="export" data-v="share">Jetzt sichern</button></div></section>';
   }
   if(!list.length) h+='<p class="empty">Für Einheit '+wt+' sind noch keine Übungen eingetragen. Wähle sie im Tab Plan aus.</p>';
   todayFocus=focus;
@@ -3038,7 +3096,15 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='03.12.2026 (Version 38)';
+var APPVER='07.12.2026 (Version 39.2)';
+var APPNUM=39;
+/* shown once after an update, on the start screen; newest first */
+var NEWS={
+  39:['Versehentlich gestartet? Oben rechts steht „Abbrechen“, solange noch kein Satz eingetragen ist.',
+      'Sicherung direkt teilen, zum Beispiel nach Google Drive. Außerdem bittet die App Chrome, deine Daten dauerhaft zu behalten.',
+      'Die Konstanz-Punkte stecken jetzt in der Flammen-Karte, ein Block weniger in der Statistik.'],
+  38:['Statistik in drei Reitern: Überblick, Übungen, Rückblick.','Kleine Kurven für alle Übungen.','Dunkelmodus in echtem Schwarz.']
+};
 function logicHtml(){
   var st=cfg.settings, cyc=st.cycle||6, g=st.goal||3;
   function sec(t,items){return '<h4>'+t+'</h4><ul>'+items.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
@@ -3108,8 +3174,8 @@ function viewSettings(){
   h+='<section class="card pad"><h2>App installieren</h2>'+(isStandalone()?'<p class="note">Die App läuft gerade als installierte App.</p>':
      deferredInstall?'<button class="btn primary" data-act="install">Als App installieren</button><p class="note" style="margin-top:8px">Danach startet sie mit eigenem Symbol im Vollbild und funktioniert auch ohne Internet.</p>':
      '<p class="note">Öffne diese Seite in Chrome auf dem Handy und wähle im Menü (drei Punkte) „App installieren" oder „Zum Startbildschirm hinzufügen". Die Seite muss dafür über eine https-Adresse geöffnet sein, etwa von Netlify.</p>')+'</section>';
-  h+='<section class="card pad"><h2>Daten sichern</h2><p class="note">Deine Daten liegen nur in diesem Browser. Sichere sie regelmäßig als Datei, bevor du Browserdaten löschst oder das Handy wechselst.'+(cfg.settings.lastBackup?' Letzte Sicherung: '+esc(labelDate(parseYmd(cfg.settings.lastBackup)))+'.':' Noch keine Sicherung erstellt.')+'</p>'+
-     '<div class="row" style="margin-top:10px;justify-content:flex-start;gap:8px;flex-wrap:wrap"><button class="btn" data-act="export">Sicherung speichern</button><label class="btn" for="imp-file" style="cursor:pointer">Sicherung laden</label><input type="file" id="imp-file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div>'+
+  h+='<section class="card pad"><h2>Daten sichern</h2><p class="note">Deine Daten liegen nur in diesem Browser. Sichere sie regelmäßig'+(canShareFiles()?', am besten mit „Sicherung teilen“ direkt nach Google Drive.':' als Datei.')+(persistState===true?' Chrome behält sie dauerhaft.':persistState===false?' Chrome hat dauerhaftes Speichern noch nicht bestätigt.':'')+(cfg.settings.lastBackup?' Letzte Sicherung: '+esc(labelDate(parseYmd(cfg.settings.lastBackup)))+'.':' Noch keine Sicherung erstellt.')+'</p>'+
+     '<div class="bkrow">'+(canShareFiles()?'<button class="btn primary" data-act="export" data-v="share">Sicherung teilen</button>':'')+'<button class="btn" data-act="export">'+(canShareFiles()?'Als Datei speichern':'Sicherung speichern')+'</button><label class="btn" for="imp-file" style="cursor:pointer">Sicherung laden</label><input type="file" id="imp-file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div>'+
      (impPending?'<div class="sg" style="margin-top:10px"><h3>Sicherung ersetzen?</h3><p>Deine jetzigen Daten werden durch die Sicherung ersetzt ('+Object.keys(impPending.days).length+' Tage'+(impPending.at?', erstellt am '+esc(impPending.at):'')+'). Das lässt sich nicht rückgängig machen.</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="impok">Ersetzen</button><button class="btn" data-act="impno">Abbrechen</button></div></div>':'')+
      (impMsg?'<p class="note" role="status" style="margin-top:8px">'+esc(impMsg)+'</p>':'')+'</section>';
   h+='<p class="note" id="store-note">'+esc(storeText())+'</p>';
@@ -3896,6 +3962,7 @@ function render(){
   animateCounts();
   try{fxRun()}catch(err){}
   try{nextBarSync()}catch(err){}
+  try{xFloatSync()}catch(err){}
   if(tabIn&&!viewEnter){tabIn=false;v.classList.remove('tabin');void v.offsetWidth;v.classList.add('tabin');setTimeout(function(){v.classList.remove('tabin')},500)}else tabIn=false;
   if(viewEnter){viewEnter=false;v.classList.add('enter');setTimeout(function(){v.classList.remove('enter')},900)}
   if(pendingScroll){var ps=pendingScroll;pendingScroll=null;setTimeout(function(){var el=document.querySelector(/^[.#]/.test(ps)?ps:'.ex-head[data-id="'+ps+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'})},60)}
@@ -3944,8 +4011,14 @@ document.addEventListener('click',function(ev){
     case 'export':
       try{
         var blob=new Blob([JSON.stringify({app:'calisthenics-log',v:1,exported:todayKey(),cfg:cfg,days:days},null,1)],{type:'application/json'});
+        var fname='repmaster-sicherung-'+todayKey()+'.json', file=null;
+        try{file=new File([blob],fname,{type:'application/json'})}catch(e){}
+        if(v==='share'&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
+          navigator.share({files:[file],title:'Repmaster-Sicherung'}).then(function(){cfg.settings.lastBackup=todayKey();saveCfg();impMsg='Sicherung geteilt. Lege sie zum Beispiel in Google Drive ab.';render()}).catch(function(){});
+          break;
+        }
         var url=URL.createObjectURL(blob), a=document.createElement('a');
-        a.href=url; a.download='repmaster-sicherung-'+todayKey()+'.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        a.href=url; a.download=fname; document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function(){URL.revokeObjectURL(url)},4000);
         cfg.settings.lastBackup=todayKey(); saveCfg(); impMsg='Sicherung wurde erstellt. Sie liegt in deinen Downloads.';
       }catch(e){impMsg='Die Sicherung konnte nicht erstellt werden.'}
@@ -4127,7 +4200,7 @@ document.addEventListener('click',function(ev){
     case 'obmin': ob.min=+v; break;
     case 'obmode': ob.mode=v; break;
     case 'obkeep': obApply(true); obStep=null; tab='today'; showToast('Ziele gespeichert'); window.scrollTo(0,0); break;
-    case 'obdone': obStep=null; tab='today'; window.scrollTo(0,0); try{audio();SFX.start()}catch(err){} setTimeout(tourStart,350); break;
+    case 'obdone': cfg.seenVer=APPNUM; saveCfg(); obStep=null; tab='today'; window.scrollTo(0,0); try{audio();SFX.start()}catch(err){} setTimeout(tourStart,350); break;
     case 'tournext': tourI++; tourGo(); return;
     case 'tourskip': tourEnd(); return;
     case 'tourstart': setOpen={}; tourStart(); return;
@@ -4151,6 +4224,8 @@ document.addEventListener('click',function(ev){
         var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);showToast('Bild gespeichert')})};
         if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go()})();
       return;
+    case 'unstart': (function(){var k=todayKey();delete cfg.startedDay;if(days[k]&&!(days[k].sets||[]).length&&days[k].plan==='F'){delete days[k];try{saveDay(k)}catch(e){}}saveCfg();autoOpened=false;window.scrollTo(0,0);showToast('Kein Problem, es wurde nichts gespeichert.')})(); break;
+    case 'newsok': cfg.seenVer=APPNUM; saveCfg(); break;
     case 'startday': cfg.startedDay=todayKey(); saveCfg(); autoOpened=false; viewEnter=true; buzz([20,40,30]); try{audio();SFX.start()}catch(err){} window.scrollTo(0,0); break;
     case 'hday': histOpen[v]=!histOpen[v]; break;
     case 'hfil': histFil=v; histWeeks=6; histOpen={}; histPick=false; window.scrollTo(0,0); break;
@@ -4674,7 +4749,7 @@ document.addEventListener('change',function(ev){
 });
 
 render(); renderDock();
-initStore().catch(function(){}).then(function(){loading=false;autoOpened=false;if(cfg.exercises&&cfg.exercises.filter(cleanUps).length)saveCfg();if(!cfg.jokerFrom){var jm=monday(new Date());jm.setDate(jm.getDate()+7);cfg.jokerFrom=ymd(jm);if(cfg.jokerSeen==null)cfg.jokerSeen=streakInfo(cfg.settings.goal||3).stock;saveCfg()}if(!cfg.onboarded){if(dayKeys().length){cfg.onboarded=true;saveCfg()}else{ob=obNew(false);obStep=0}}autoApply();if(cfg.flameSeen==null&&dayKeys().length){var F0=flameNow();cfg.flameSeen=F0.l;saveCfg()}render()});
+initStore().catch(function(){}).then(function(){loading=false;autoOpened=false;if(!cfg.seenVer){cfg.seenVer=cfg.onboarded?APPNUM-1:APPNUM;saveCfg()}askPersist();if(cfg.exercises&&cfg.exercises.filter(cleanUps).length)saveCfg();if(!cfg.jokerFrom){var jm=monday(new Date());jm.setDate(jm.getDate()+7);cfg.jokerFrom=ymd(jm);if(cfg.jokerSeen==null)cfg.jokerSeen=streakInfo(cfg.settings.goal||3).stock;saveCfg()}if(!cfg.onboarded){if(dayKeys().length){cfg.onboarded=true;saveCfg()}else{ob=obNew(false);obStep=0}}autoApply();if(cfg.flameSeen==null&&dayKeys().length){var F0=flameNow();cfg.flameSeen=F0.l;saveCfg()}render()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&autoApply()){render()}});
 (function(){
   var view=$('#view');
