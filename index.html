@@ -2485,7 +2485,8 @@ function askPersist(){
     }).catch(function(){persistState='na'});
   }catch(e){persistState='na'}
 }
-function canShareFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.json',{type:'application/json'})]}))}catch(e){return false}}
+/* Chrome on Android only shares a fixed list of file types: .json is not on it, plain text is. The backup is still JSON inside, just named .txt */
+function canShareFiles(){try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.txt',{type:'text/plain'})]}))}catch(e){return false}}
 function backupDue(){
   if(mode==='cloud'||!dayKeys().length) return false;
   var lb=cfg.settings.lastBackup; if(!lb) return true;
@@ -3096,7 +3097,7 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='07.12.2026 (Version 39.2)';
+var APPVER='09.12.2026 (Version 39.3)';
 var APPNUM=39;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
@@ -3175,7 +3176,7 @@ function viewSettings(){
      deferredInstall?'<button class="btn primary" data-act="install">Als App installieren</button><p class="note" style="margin-top:8px">Danach startet sie mit eigenem Symbol im Vollbild und funktioniert auch ohne Internet.</p>':
      '<p class="note">Öffne diese Seite in Chrome auf dem Handy und wähle im Menü (drei Punkte) „App installieren" oder „Zum Startbildschirm hinzufügen". Die Seite muss dafür über eine https-Adresse geöffnet sein, etwa von Netlify.</p>')+'</section>';
   h+='<section class="card pad"><h2>Daten sichern</h2><p class="note">Deine Daten liegen nur in diesem Browser. Sichere sie regelmäßig'+(canShareFiles()?', am besten mit „Sicherung teilen“ direkt nach Google Drive.':' als Datei.')+(persistState===true?' Chrome behält sie dauerhaft.':persistState===false?' Chrome hat dauerhaftes Speichern noch nicht bestätigt.':'')+(cfg.settings.lastBackup?' Letzte Sicherung: '+esc(labelDate(parseYmd(cfg.settings.lastBackup)))+'.':' Noch keine Sicherung erstellt.')+'</p>'+
-     '<div class="bkrow">'+(canShareFiles()?'<button class="btn primary" data-act="export" data-v="share">Sicherung teilen</button>':'')+'<button class="btn" data-act="export">'+(canShareFiles()?'Als Datei speichern':'Sicherung speichern')+'</button><label class="btn" for="imp-file" style="cursor:pointer">Sicherung laden</label><input type="file" id="imp-file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div>'+
+     '<div class="bkrow">'+(canShareFiles()?'<button class="btn primary" data-act="export" data-v="share">Sicherung teilen</button>':'')+'<button class="btn" data-act="export">'+(canShareFiles()?'Als Datei speichern':'Sicherung speichern')+'</button><label class="btn" for="imp-file" style="cursor:pointer">Sicherung laden</label><input type="file" id="imp-file" accept=".json,.txt,application/json,text/plain" style="position:absolute;width:1px;height:1px;opacity:0"></div>'+
      (impPending?'<div class="sg" style="margin-top:10px"><h3>Sicherung ersetzen?</h3><p>Deine jetzigen Daten werden durch die Sicherung ersetzt ('+Object.keys(impPending.days).length+' Tage'+(impPending.at?', erstellt am '+esc(impPending.at):'')+'). Das lässt sich nicht rückgängig machen.</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="impok">Ersetzen</button><button class="btn" data-act="impno">Abbrechen</button></div></div>':'')+
      (impMsg?'<p class="note" role="status" style="margin-top:8px">'+esc(impMsg)+'</p>':'')+'</section>';
   h+='<p class="note" id="store-note">'+esc(storeText())+'</p>';
@@ -4013,14 +4014,21 @@ document.addEventListener('click',function(ev){
         var blob=new Blob([JSON.stringify({app:'calisthenics-log',v:1,exported:todayKey(),cfg:cfg,days:days},null,1)],{type:'application/json'});
         var fname='repmaster-sicherung-'+todayKey()+'.json', file=null;
         try{file=new File([blob],fname,{type:'application/json'})}catch(e){}
-        if(v==='share'&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
-          navigator.share({files:[file],title:'Repmaster-Sicherung'}).then(function(){cfg.settings.lastBackup=todayKey();saveCfg();impMsg='Sicherung geteilt. Lege sie zum Beispiel in Google Drive ab.';render()}).catch(function(){});
-          break;
+        var saveFile=function(msg){
+          var url=URL.createObjectURL(blob), a=document.createElement('a');
+          a.href=url; a.download=fname; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(function(){URL.revokeObjectURL(url)},4000);
+          cfg.settings.lastBackup=todayKey(); saveCfg(); impMsg=msg||'Sicherung wurde erstellt. Sie liegt in deinen Downloads.';
+        };
+        if(v==='share'&&canShareFiles()){
+          var sf=null; try{sf=new File([blob],'repmaster-sicherung-'+todayKey()+'.txt',{type:'text/plain'})}catch(e){}
+          if(sf&&navigator.canShare({files:[sf]})){
+            navigator.share({files:[sf]}).then(function(){cfg.settings.lastBackup=todayKey();saveCfg();impMsg='Sicherung geteilt. In Google Drive findest du sie unter dem Namen „repmaster-sicherung-…“.';render()})
+              .catch(function(err){if(err&&err.name==='AbortError')return;saveFile('Teilen hat auf diesem Handy nicht geklappt'+(err&&err.name?' ('+err.name+')':'')+'. Die Sicherung liegt stattdessen in deinen Downloads.');render()});
+            break;
+          }
         }
-        var url=URL.createObjectURL(blob), a=document.createElement('a');
-        a.href=url; a.download=fname; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(function(){URL.revokeObjectURL(url)},4000);
-        cfg.settings.lastBackup=todayKey(); saveCfg(); impMsg='Sicherung wurde erstellt. Sie liegt in deinen Downloads.';
+        saveFile();
       }catch(e){impMsg='Die Sicherung konnte nicht erstellt werden.'}
       break;
     case 'impok':
