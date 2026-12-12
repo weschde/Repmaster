@@ -756,6 +756,7 @@ body.obmode .nav{display:none}
 .exfig{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:6px 10px;border-radius:14px;background:var(--accent-soft)}
 .exfig span{font:600 14px var(--f-head);color:var(--accent-deep)}
 .bridge{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0;padding:8px 12px;margin:0 0 10px;font-size:14px;line-height:1.45}
+.bridge .bnext{margin-top:4px}.bridge .brow{margin-top:4px}.bridge .linkbtn{font-size:13px}
 /* ---- roadmap ---- */
 .road ol{list-style:none;margin:0;padding:0;display:grid;gap:0;position:relative}
 .road li{display:flex;align-items:center;gap:10px;padding:6px 0;position:relative;min-width:0}
@@ -856,6 +857,63 @@ body.obmode .nav{display:none}
 @keyframes xIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 .news h2{margin-bottom:6px}.news ul{margin:0;padding-left:18px;display:grid;gap:6px}.news li{font-size:14px;line-height:1.45}
 .bkrow{display:flex;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px}
+/* update pop-up */
+#newspop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:npIn .35s ease both}
+#newspop .np-card{position:relative;width:100%;max-width:440px;max-height:calc(100svh - 48px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:28px;padding:24px 20px 18px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55),var(--edge)}
+#newspop .np-hello{text-align:center;overflow:hidden;padding:44px 20px 20px;animation:npPop .6s cubic-bezier(.2,1.4,.3,1) both}
+#newspop .np-big{margin:0;font:700 52px/1.02 var(--f-num);letter-spacing:-.01em;position:relative;z-index:1}
+#newspop .np-big span span{display:inline-block;animation:npDrop .55s cubic-bezier(.2,1.5,.35,1) both;animation-delay:var(--d)}
+#newspop .np-w1{display:block;color:var(--ink)}
+#newspop .np-w2{display:block;background:linear-gradient(100deg,var(--accent),#3FE6D3 55%,var(--gold,#F5C04A));-webkit-background-clip:text;background-clip:text;color:transparent}
+#newspop .np-w2 span{-webkit-text-fill-color:transparent;background:inherit;-webkit-background-clip:text;background-clip:text}
+#newspop .np-sub{margin:14px 0 0;color:var(--muted);font-size:16px;animation:npFade .5s ease 1.15s both}
+#newspop .np-go{width:100%;margin-top:26px;animation:npFade .5s ease 1.3s both,npPulse 2.2s ease-in-out 2s infinite}
+#newspop .np-burst{position:absolute;left:50%;top:44%;width:0;height:0;pointer-events:none}
+#newspop .np-burst i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--c);opacity:0;animation:npBurst 1.1s cubic-bezier(.15,.8,.3,1) 1s both}
+#newspop .np-list{animation:npSlide .45s cubic-bezier(.2,.9,.3,1) both}
+#newspop .np-ttl{margin:0 0 4px;font:700 24px/1.2 var(--f-num);color:var(--accent-deep)}
+#newspop .np-v{margin-top:14px;animation:npFade .45s ease both;animation-delay:var(--d)}
+#newspop .np-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);font:600 12px var(--f-num);letter-spacing:.02em}
+#newspop ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}#newspop li{font-size:14px;line-height:1.45}
+#newspop .np-list .btn.big{width:100%;margin-top:18px}
+@keyframes npIn{from{opacity:0}to{opacity:1}}
+@keyframes npPop{0%{opacity:0;transform:scale(.6) translateY(30px)}100%{opacity:1;transform:none}}
+@keyframes npDrop{0%{opacity:0;transform:translateY(-40px) rotate(-12deg) scale(.6)}100%{opacity:1;transform:none}}
+@keyframes npFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes npSlide{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes npBurst{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) scale(.4)}}
+@keyframes npPulse{0%,100%{box-shadow:var(--glow)}50%{box-shadow:0 0 0 8px rgba(0,161,155,.15),var(--glow)}}
+
+#newspop .np-hello{padding-top:30px}
+#newspop .np-fl{position:relative;width:min(100%,280px);margin:12px auto 0;padding:10px 0 6px;animation:npStage .7s cubic-bezier(.2,1.3,.3,1) .45s both}
+#newspop .np-fl svg{display:block;margin:0 auto;animation:npFlame 1s cubic-bezier(.2,1.5,.3,1) .6s both;transform-origin:50% 90%}
+#newspop .np-name{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);font:700 38px/1 var(--f-num);letter-spacing:.01em;color:#053B37;text-shadow:0 0 12px rgba(210,255,249,.9),0 0 2px rgba(255,255,255,.8);white-space:nowrap}
+#newspop .np-name span{display:inline-block;animation:npDrop .55s cubic-bezier(.2,1.5,.35,1) both;animation-delay:var(--d)}
+@keyframes npStage{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes npFlame{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+
+/* step 1: dark night card, "Paul" letters burning in the app's teal fire */
+#newspop .np-hello{background:radial-gradient(120% 90% at 50% 70%,#0F3F3B 0%,#082322 55%,#040F0E 100%);border-color:rgba(142,240,230,.18);color:#E7F3F1}
+#newspop .np-hello .np-w1{color:#E7F3F1}
+#newspop .np-hello .np-sub{color:#8FAAA6}
+#newspop .np-fire{position:relative;margin:44px 0 0;font:700 76px/1 var(--f-num);letter-spacing:.02em;white-space:nowrap}
+#newspop .np-fire>span{position:relative;display:inline-block;color:transparent;background:linear-gradient(0deg,#00A19B 0%,#3FE6D3 38%,#D2FFF9 68%,#FFFFFF 100%);background-size:100% 220%;background-position:50% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 4px rgba(63,230,211,.9)) drop-shadow(0 -6px 14px rgba(0,210,190,.65));
+  animation:npIgnite .7s ease-out var(--d) both,npBurn var(--t) ease-in-out calc(var(--d) + .7s) infinite alternate}
+#newspop .np-fire>span::before,#newspop .np-fire>span::after{content:"";position:absolute;left:50%;bottom:var(--b,76%);width:.3em;height:.46em;margin-left:-.26em;mix-blend-mode:screen;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;
+  background:radial-gradient(ellipse at 50% 80%,rgba(255,255,255,.95) 0%,rgba(210,255,249,.85) 20%,rgba(63,230,211,.7) 46%,rgba(0,161,155,0) 72%);transform-origin:50% 100%;filter:blur(1px);opacity:0;
+  animation:npTongueIn .5s ease-out calc(var(--d) + .25s) forwards,npTongue var(--t) ease-in-out calc(var(--d) + .75s) infinite alternate}
+#newspop .np-fire>span::after{width:.22em;height:.34em;margin-left:.02em;bottom:calc(var(--b,76%) - 2%);animation-duration:.5s,calc(var(--t) * .8);animation-direction:normal,alternate-reverse}
+#newspop .np-emb{position:absolute;left:0;right:0;top:-10px;height:0;pointer-events:none}
+#newspop .np-emb b{position:absolute;left:var(--x);bottom:0;width:4px;height:4px;border-radius:50%;background:#B8FFF6;box-shadow:0 0 6px #3FE6D3;opacity:0;animation:npEmber var(--e) ease-out var(--ed) infinite}
+#newspop .np-hello .np-go{margin-top:30px}
+@keyframes npIgnite{0%{opacity:0;transform:translateY(10px) scale(.85);filter:brightness(.2)}60%{opacity:1;filter:brightness(1.8) drop-shadow(0 0 18px #3FE6D3)}100%{opacity:1;transform:none}}
+@keyframes npBurn{0%{background-position:50% 0;filter:drop-shadow(0 0 3px rgba(63,230,211,.85)) drop-shadow(0 -5px 12px rgba(0,210,190,.55))}100%{background-position:50% 30%;filter:drop-shadow(0 0 6px rgba(63,230,211,1)) drop-shadow(0 -9px 20px rgba(0,210,190,.8))}}
+@keyframes npTongueIn{to{opacity:.85}}
+@keyframes npTongue{0%{transform:scale(.85,.8) skewX(-6deg)}50%{transform:scale(1,1.12) skewX(4deg)}100%{transform:scale(.9,1.25) skewX(-3deg)}}
+@keyframes npEmber{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(6px,-70px) scale(.3)}}
+@media (prefers-reduced-motion: reduce){#newspop,#newspop *,#newspop *::before,#newspop *::after{animation:none!important}#newspop .np-fire>span::before,#newspop .np-fire>span::after{opacity:.9}#newspop .np-emb{display:none}#newspop .np-burst{display:none}}
+
 </style>
 
 <div id="splash" role="dialog" aria-label="Begrüßung"><div class="glow"></div><svg id="spl-fig" viewBox="30 0 140 180" aria-hidden="true" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M44 176V60M156 176V60" stroke-width="3" opacity=".28"/><path d="M34 60H166" stroke-width="6" stroke="#8EF0E6"/><circle id="spl-ping" cx="100" cy="60" r="4" stroke="#8EF0E6" stroke-width="2" opacity="0"/><polyline id="spl-ll" stroke-width="5.5" points="0,0 0,0 0,0"/><polyline id="spl-lr" stroke-width="5.5" points="0,0 0,0 0,0"/><polyline id="spl-torso" stroke-width="6" points="0,0 0,0"/><polyline id="spl-sh" stroke-width="6" points="0,0 0,0"/><polyline id="spl-al" stroke="#fff" stroke-width="5" points="0,0 0,0 0,0"/><polyline id="spl-ar" stroke="#fff" stroke-width="5" points="0,0 0,0 0,0"/><circle id="spl-head" r="8.5" fill="#fff" stroke="#00A19B" stroke-width="2" cx="0" cy="0"/></svg><div class="wm" aria-label="Repmaster"><span class="r" style="--i:0">R</span><span class="r" style="--i:1">e</span><span class="r" style="--i:2">p</span><span class="m" style="--i:3">m</span><span class="m" style="--i:4">a</span><span class="m" style="--i:5">s</span><span class="m" style="--i:6">t</span><span class="m" style="--i:7">e</span><span class="m" style="--i:8">r</span></div><div class="ul"></div><h1 class="tx" id="spl-h"></h1><small>Tippen zum Überspringen</small></div>
@@ -892,7 +950,7 @@ function baseCfg(){
     ver:3,
     exercises:[
       {id:'hs',name:'Handstand',type:'time',ladder:['Brust zur Wand','Freie Linienversuche'],level:0,rest:90,target:30,beat:2,note:'3–5 saubere Versuche, ganz frisch zu Beginn. Hohlkreuz aktiv rausdrücken, Rippen rein, Schultern lang.'},
-      {id:'fl',name:'Front Lever',type:'time',ladder:['Tuck','One-Leg Tuck','Advanced Tuck','Straddle'],level:0,rest:90,target:10,beat:2,note:'4–5 Sätze × 8–12 s maximale, saubere Spannung.'},
+      {id:'fl',name:'Front Lever',type:'time',ladder:['Tuck','One-Leg Tuck','Advanced Tuck','Straddle'],level:0,rest:150,target:10,beat:2,note:'4–5 Sätze × 8–12 s maximale, saubere Spannung.'},
       {id:'pu',name:'Breite Klimmzüge',type:'ladder',ladder:['Breit'],level:0,rest:120,peak:3,series:3,note:'3 Serien, 2 Min Pause zwischen den vollständigen Leitern.'},
       {id:'bss',name:'Bulgarian Split Squats',type:'reps',ladder:['Körpergewicht','Mit Gewicht'],level:0,rest:120,lab:'Wiederholungen pro Bein',note:'3 Sätze × 6–10 pro Bein. Langsam, tief, kontrolliert, gern mit Zusatzgewicht.'},
       {id:'hsb',name:'Handstand Technik',type:'reps',ladder:['Kick-up'],level:0,rest:60,lab:'Versuche',note:'10–15 Min, ganz frisch. Kick-up-Mechanik, Handgelenks-Mobilität, saubere Schulteröffnung.'},
@@ -918,6 +976,7 @@ function adopt(c){
   if(c.ver===3){
     cfg=Object.assign(d,c);
     cfg.settings=Object.assign(defaultCfg().settings,c.settings||{});
+    if(!cfg.mig52){(cfg.exercises||[]).forEach(function(e){if(/front lever|back lever|planche/i.test(e.name||'')&&(e.rest||90)<150)e.rest=150});cfg.mig52=true}
     if(!cfg.mig51){(cfg.exercises||[]).forEach(function(e){if((e.id==='bss'||e.id==='pis')&&(e.rest||90)===90)e.rest=120});cfg.mig51=true}
     return;
   }
@@ -956,7 +1015,7 @@ function setWeek(t){
   cfg.override={d:k,t:t};
   if(days[k]&&days[k].plan) days[k].plan=t;
 }
-function todaySets(){var k=ymd(new Date());return (days[k]&&days[k].sets)||[]}
+function todaySets(){var k=todayKey();return (days[k]&&days[k].sets)||[]}
 function lastSet(id){
   var keys=Object.keys(days).sort().reverse();
   for(var i=0;i<keys.length;i++){
@@ -988,7 +1047,7 @@ function holdTotal(ss){
   var t=ss.filter(function(x){return x.k==='time'}).reduce(function(a,x){return a+x.v},0);
   return (ss.length&&ss.every(function(x){return x.k==='time'})&&t>0)?' · Gesamt '+fmtDur(t):'';
 }
-function fmtSet(s){return s.k==='time'?(s.v+' s'):(s.v+'×'+(s.w>0?' +'+s.w+' kg':''))}
+function fmtSet(s){return s.k==='time'?(s.v+' s'):((s.vl!=null?'L '+s.vl+' · R '+s.vr:s.v+'×')+(s.w>0?' +'+s.w+' kg':''))}
 
 /* ---------- storage: private doc in the artifact db, localStorage as fallback ---------- */
 function mirror(){try{localStorage.setItem(LS,JSON.stringify({cfg:cfg,days:days}))}catch(e){}}
@@ -1296,8 +1355,10 @@ function startHold(id){
   startTimer({kind:'hold',id:id,target:holdTgt(e),beat:e.beat||2,startAt:Date.now()+prep*1000,started:prep===0,lastBeat:0,lastPrep:-1,horned:false});
   if(prep===0) SFX.go();
 }
+/* front lever & co. and ladders with added weight are near-maximal strength work: 2:30 */
+function restSecs(e){var r=(e&&e.rest)||90;if(e&&e.type==='ladder'&&(e.weight||0)>0)r=Math.max(r,150);return r}
 function startRest(id){
-  var e=getEx(id); var secs=(e&&e.rest)||90;
+  var e=getEx(id); var secs=restSecs(e);
   startTimer({kind:'rest',id:id,total:secs,endAt:Date.now()+secs*1000,horned:false});
 }
 function setDock(time,sub,pct,unit,near){
@@ -1335,6 +1396,8 @@ function tick(){
     setDock(el<60?shown:Math.floor(el/60)+':'+pad(Math.floor(el%60)),(T.target&&el>=T.target?'+'+Math.floor(el-T.target)+' s über Ziel ('+T.target+' s)':'Schlag '+k+(T.target?' · Ziel '+T.target+' s':'')),T.target?Math.min(100,el/T.target*100):(el%60)/60*100,el<60?'s':'',T.target&&el<T.target&&T.target-el<=3);
   }else{
     var left=(T.endAt-now)/1000;
+    /* free handstand block: a soft tick every second (accent every 5th) to count holds without looking */
+    if(T.block&&left>0){var bx=getEx(T.id),kk=Math.floor(T.total-left);if(kk>(T.lastTick||0)){T.lastTick=kk;if(!bx||bx.blkTick!==false)SFX.beat(kk%5===0,0,kk)}}
     if(left<=0&&!T.horned){T.horned=true;horn();renderDock()}
     setDock(mmss(left),'von '+mmss(T.total),T.total?(1-Math.max(0,left)/T.total)*100:0,'',left>0&&left<=3);
   }
@@ -1354,7 +1417,7 @@ function renderDock(){
   d.hidden=false;
   var e=getEx(T.id), name=e?e.name:'';
   if(T.kind==='hold'){
-    var step=e?(e.ladder[e.level]||''):'';
+    var nxs=e?nextStage(e):null, sdd=nxs?sideNext(e,nxs.stage):'', step=nxs?nxs.stage+(sdd?' · '+sdd:''):'';
     var prepping=!T.started;
     d.className='dock hold hasring'+(T.horned?' done':'');
     d.innerHTML='<div class="dock-in"><div class="d-top"><span>'+(T.test?'Krafttest':'Hold')+' · '+esc(name)+'</span><span>'+esc(T.test?'so lange wie sauber möglich':step)+'</span></div>'+
@@ -1363,7 +1426,7 @@ function renderDock(){
       '</div></div><div class="d-top"><span id="d-sub"></span></div><div class="dbar"><i id="d-bar"></i></div></div>';
   }else{
     d.className='dock rest hasring'+(T.horned?' done':'');
-    d.innerHTML='<div class="dock-in"><div class="d-top"><span>'+(T.horned?'Weiter geht’s':'Pause')+'</span><span id="d-sub"></span></div><div class="d-next">'+esc(nextName(T.id))+'</div>'+
+    d.innerHTML='<div class="dock-in"><div class="d-top"><span>'+(T.block?(T.horned?'Zeit um · besten Hold eintragen':'Freies Üben'):(T.horned?'Weiter geht’s':'Pause'))+'</span><span id="d-sub"></span></div><div class="d-next">'+esc(T.block?'Abdrücken, kurz halten, locker wieder runter':nextName(T.id))+'</div>'+
       '<div class="d-main">'+'<div class="d-ring zero" id="d-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="tb"/><circle cx="50" cy="50" r="44" class="tf" id="d-tf" style="stroke-dasharray:276.5;stroke-dashoffset:276.5"/><g class="tt" id="d-tt"><circle cx="94" cy="50" r="5"/></g></svg><div class="d-time" id="d-time">'+'0:00</div></div><div class="d-btns">'+
       '<button class="btn" data-act="restadd" data-d="-15" aria-label="15 Sekunden weniger">−15</button>'+
       '<button class="btn" data-act="restadd" data-d="15" aria-label="15 Sekunden mehr">+15</button>'+
@@ -1373,30 +1436,65 @@ function renderDock(){
 }
 
 /* ---------- logging ---------- */
+var blk={};
+function blkDraft(e){if(!blk[e.id]){var lm=null,ks=dayKeys();for(var i=ks.length-1;i>=0&&lm==null;i--){(days[ks[i]].sets||[]).forEach(function(x){if(x.e===e.id&&x.s===e.ladder[e.level])lm=Math.max(lm||0,x.v)})}blk[e.id]={v:lm||e.target||5,ran:false}}return blk[e.id]}
+/* weight progression: exercises marked weighted, or any reps exercise whose current stage is a weight stage ("Mit Gewicht") */
+function weightedNow(e){return !!e.weighted||(e.type==='reps'&&/gewicht/i.test(e.ladder[e.level]||'')&&!/k(ö|oe)rpergewicht/i.test(e.ladder[e.level]||''))}
+function sidesOn(e){return !!e.per&&e.type==='reps'&&e.sides!==false}
 function draftFor(e){
   if(!draft[e.id]){
     var l=lastSet(e.id);
-    draft[e.id]={reps:(l&&l.k==='reps')?l.v:(e.rmin||8),w:(l&&l.k==='reps'&&l.w)?l.w:0};
+    draft[e.id]={reps:(l&&l.k==='reps')?(l.vr!=null?l.vr:l.v):(e.rmin||8),repsL:(l&&l.k==='reps')?(l.vl!=null?l.vl:l.v):(e.rmin||8),w:(l&&l.k==='reps'&&l.w)?l.w:0};
     if(e.wt>0&&draft[e.id].w<e.wt){draft[e.id].w=e.wt;draft[e.id].reps=e.rmin||draft[e.id].reps}
   }
   return draft[e.id];
 }
 /* soft stage change: for the first 2 sessions in a new stage only the first set is in the new stage,
    the rest stay in the old one (holds with the old target). No step-back or progression is judged in that time. */
+/* one-leg / one-arm hold stages: one set = one side, sides alternate */
+function uniStage(e,name){return e.type==='time'&&!e.per&&/one[- ]?leg|one[- ]?arm|einbein|einarm|archer|single/i.test(name||'')}
 function bridgeInfo(e){
   var b=e.bridge; if(!b||e.type==='ladder'||e.level!==b.from+1) return null;
-  var now=e.ladder[e.level]||'', t=todayKey();
+  var now=e.ladder[e.level]||'', t=todayKey(), td=days[t];
   var n=sessionsOf(e.id).filter(function(k){return k>=b.day&&k<t&&setsOn(k,e.id).some(function(x){return x.s===now})}).length;
-  return n>=2?null:{n:n,now:now,old:e.ladder[b.from]||'',T:b.T};
+  if(n>=2) return null;
+  var manual=!!(td&&td.bridgeSkip&&td.bridgeSkip[e.id]), light=lightDay(t);
+  return {n:n,now:now,old:e.ladder[b.from]||'',T:b.T,nNew:uniStage(e,now)?2:1,skip:manual||light,manual:manual,light:light&&!manual};
 }
-function holdTgt(e){var bi=bridgeInfo(e);return (bi&&bi.T&&setsOn(todayKey(),e.id).length)?bi.T:(e.target||0)}
+/* free handstand stage: first set(s) free attempts, then "Brust zur Wand" for line and endurance, its target rising to 60 s */
+function supportOf(e){
+  if(e.type!=='time') return null;
+  var st=e.ladder[e.level]||''; if(!/frei/i.test(st)) return null;
+  var w=e.ladder.filter(function(x){return /brust zur wand/i.test(x)})[0]; if(!w) return null;
+  var n=plannedToday(e);
+  return {stage:w,free:1,T:e.supT||30,max:60,step:5,min:e.blkMin||8};
+}
+/* the stage of the next set today: during a bridge the first set(s) are in the new stage, the rest in the old one */
+function nextStage(e){
+  var bi=bridgeInfo(e), st=e.ladder[e.level]||'';
+  if(!bi){var sp=supportOf(e);if(sp&&setsOn(todayKey(),e.id).length>=sp.free)return {stage:sp.stage,isNew:false,bi:null,sup:sp};return {stage:st,isNew:false,bi:null,sup:sp?Object.assign({freeNow:true},sp):null}}
+  var c=setsOn(todayKey(),e.id).length, isNew=!bi.skip&&c<bi.nNew;
+  return {stage:isNew?bi.now:bi.old,isNew:isNew,bi:bi};
+}
+function sideNext(e,stage){
+  if(!uniStage(e,stage)) return '';
+  var c=0; Object.keys(days).forEach(function(k){(days[k].sets||[]).forEach(function(x){if(x.e===e.id&&x.s===stage)c++})});
+  return c%2?'rechtes Bein':'linkes Bein';
+}
+function holdTgt(e){var nx=nextStage(e);if(nx.sup&&!nx.sup.freeNow)return nx.sup.T;return (nx.bi&&nx.bi.T&&!nx.isNew)?nx.bi.T:(e.target||0)}
 function logSet(e,v,w,x){
-  var key=ymd(new Date());
+  var key=todayKey();
   if(!days[key]) days[key]={sets:[]};
   if(!days[key].plan) days[key].plan=weekType();
-  var bi=bridgeInfo(e), sN=(bi&&setsOn(key,e.id).length)?bi.old:(e.ladder[e.level]||'');
+  var nxL=nextStage(e), sN=nxL.stage;
   days[key].sets.push(Object.assign({e:e.id,n:e.name,s:sN,k:e.type,v:v,w:w||0,t:Date.now()},x||{}));
   saveDay(key);
+  if(nxL.sup&&!nxL.sup.freeNow&&!lightDay(key)){
+    var spS=days[key].sets.filter(function(z){return z.e===e.id&&z.s===nxL.sup.stage});
+    if(spS.length>=plannedToday(e)-nxL.sup.free&&spS.every(function(z){return z.v>=nxL.sup.T})&&nxL.sup.T<nxL.sup.max){
+      e.supT=Math.min(nxL.sup.max,nxL.sup.T+nxL.sup.step); saveCfg(); setTimeout(function(){showToast(nxL.sup.stage+': nächstes Mal '+e.supT+' s','goal')},900);
+    }
+  }
   buzz(40);
   try{if(x&&x.p!=null){var rl=rungs(x.p,x.b).length;SFX.rung(x.r,rl,x.r===rl-1)}else SFX.set()}catch(err){}
   try{celebrate(e,v,w,x)}catch(err){}
@@ -1487,7 +1585,7 @@ function goalsBlock(e){
 function panel(e){
   var step=e.ladder[e.level]||'', l=lastSet(e.id);
   var h='<div class="panel">';
-  var tdp=days[ymd(new Date())], pj=(tdp&&tdp.pain&&tdp.pain[e.id])||[];
+  var tdp=days[todayKey()], pj=(tdp&&tdp.pain&&tdp.pain[e.id])||[];
   if(painAsk===e.id&&pj.length){
     h+='<div class="painbox"><p><b>'+esc(pj.join(', '))+' meldet sich.</b> Wie willst du heute weitermachen?</p><div class="pbtns">'+
        '<button class="btn small" data-act="pa_less" data-id="'+e.id+'">Belastung reduzieren<small>'+(plannedToday(e)>1?'1 '+(e.type==='ladder'?'Serie':'Satz')+' weniger':'nur noch 1 vorhanden')+'</small></button>'+
@@ -1496,7 +1594,18 @@ function panel(e){
        '<button class="btn small" data-act="pa_go" data-id="'+e.id+'">Weiter wie geplant</button></div>'+
        '<p class="note">An einem angepassten Tag schlägt die App für diese Übung keine Steigerung vor. Ebenso nach einem Tag mit Beschwerden.</p></div>';
   }
-  var bi=bridgeInfo(e); if(bi) h+='<div class="bridge"><b>Übergang zur neuen Stufe</b> · Training '+(bi.n+1)+' von 2<br>Erster Satz in „'+esc(bi.now)+'“'+(e.type==='time'?' (Ziel '+e.target+' s)':'')+', die weiteren in „'+esc(bi.old)+'“'+(e.type==='time'&&bi.T?' (Ziel '+bi.T+' s)':'')+'. Nächster Satz: <b>'+(setsOn(todayKey(),e.id).length?esc(bi.old):esc(bi.now))+'</b></div>';
+  var nx=nextStage(e), bi=nx.bi;
+  if(nx.sup&&!bi) h+='<div class="bridge"><b>Erst frei üben, dann Wand</b><br>'+nx.sup.min+' Minuten freies Üben: abdrücken, so oft du willst, mit kurzen Pausen, bevor es müde wird. Ein leiser Ton jede Sekunde (jeder 5. etwas heller) hilft beim Mitzählen. Danach den besten Hold eintragen. Dann „'+esc(nx.sup.stage)+'“ für Linie und Ausdauer, Ziel '+nx.sup.T+' s'+(nx.sup.T<nx.sup.max?', steigt bis '+nx.sup.max+' s':'')+'.</div>';
+  if(bi){
+    var sd=sideNext(e,nx.stage);
+    if(bi.skip) h+='<div class="bridge"><b>Heute ohne neue Stufe</b><br>'+(bi.light?'Weil du heute nicht so fit bist, ':'')+'alle Sätze in „'+esc(bi.old)+'“'+(e.type==='time'&&bi.T?' (Ziel '+bi.T+' s)':'')+'. Der Übergang geht beim nächsten Training weiter.'+
+      (bi.manual&&!setsOn(todayKey(),e.id).length?'<div class="brow"><button class="linkbtn" data-act="bridgeon" data-id="'+e.id+'">Doch die neue Stufe probieren</button></div>':'')+'</div>';
+    else h+='<div class="bridge"><b>Übergang zur neuen Stufe</b> · Training '+(bi.n+1)+' von 2<br>'+
+      (bi.nNew>1?'Die ersten 2 Sätze in „'+esc(bi.now)+'“ (je ein Bein'+(e.type==='time'?', Ziel '+e.target+' s':'')+')':'Erster Satz in „'+esc(bi.now)+'“'+(e.type==='time'?' (Ziel '+e.target+' s)':''))+
+      ', die weiteren in „'+esc(bi.old)+'“'+(e.type==='time'&&bi.T?' (Ziel '+bi.T+' s)':'')+'.'+
+      (setsOn(todayKey(),e.id).length>=plannedToday(e)?'':'<div class="bnext">Nächster Satz: <b>'+esc(nx.stage)+(sd?', '+sd:'')+'</b> · '+holdTgt(e)+(e.type==='time'?' s':'')+'</div>')+
+      (nx.isNew?'<div class="brow"><button class="linkbtn" data-act="bridgeoff" data-id="'+e.id+'">Klappt heute nicht? Heute ohne neue Stufe</button></div>':'')+'</div>';
+  }
   if(firstTest(e)&&testOpen!==e.id&&!testRes[e.id]){
     h+='<div class="ftest"><p class="ft-k">Zum ersten Mal</p><h3>Erst der Krafttest</h3><p>'+ftText(e)+'</p><p class="note">Ausgeruht und aufgewärmt, mit sauberer Technik bis kurz vor Schluss.</p>'+
       '<div class="ft-btns"><button class="btn primary big" data-act="testopen" data-id="'+e.id+'">Krafttest starten</button><button class="linkbtn" data-act="testnofirst" data-id="'+e.id+'">Ohne Test mit den Standardwerten trainieren</button></div></div>';
@@ -1519,18 +1628,33 @@ function panel(e){
        '<button data-act="adj" data-f="target" data-id="'+e.id+'" data-d="'+(e.tstep||1)+'" aria-label="Ziel mehr">+</button></div></div>';
     m+='<div class="row"><span>Ton alle</span><div class="seg" role="group" aria-label="Metronom-Takt">'+
        [1,2,3,5].map(function(b){return '<button aria-pressed="'+((e.beat||2)===b)+'" data-act="beat" data-id="'+e.id+'" data-v="'+b+'">'+b+' s</button>'}).join('')+'</div></div>';
+    var nxb=nextStage(e);
+    if(nxb.sup&&nxb.sup.freeNow&&!nxb.bi){
+      var bd=blkDraft(e), running=T&&T.block&&T.id===e.id;
+      h+='<div class="row"><span>Übungszeit (min)</span><div class="seg" role="group" aria-label="Übungszeit in Minuten">'+[5,8,10,12].map(function(m0){return '<button aria-pressed="'+(nxb.sup.min===m0)+'" data-act="blkmin" data-id="'+e.id+'" data-v="'+m0+'">'+m0+'</button>'}).join('')+'</div></div>';
+      h+='<div class="row"><span>Sekundentakt</span><div class="seg" role="group" aria-label="Sekundentakt beim freien Üben"><button aria-pressed="'+(e.blkTick!==false)+'" data-act="blktick" data-id="'+e.id+'" data-v="1">An</button><button aria-pressed="'+(e.blkTick===false)+'" data-act="blktick" data-id="'+e.id+'" data-v="0">Aus</button></div></div>';
+      if(!running&&!bd.ran) h+='<button class="btn primary big" data-act="blkstart" data-id="'+e.id+'">Freies Üben starten · '+nxb.sup.min+' min</button>';
+      h+='<div class="row"><span>Bester Hold heute</span><div class="stepper"><button data-act="blkadj" data-id="'+e.id+'" data-d="-1" aria-label="Eine Sekunde weniger">−</button><output>'+bd.v+' s</output><button data-act="blkadj" data-id="'+e.id+'" data-d="1" aria-label="Eine Sekunde mehr">+</button></div></div>';
+      h+='<button class="btn '+(running||bd.ran?'primary big':'')+'" data-act="blklog" data-id="'+e.id+'">Eintragen: '+bd.v+' s</button>';
+      h+='<button class="link" data-act="blkzero" data-id="'+e.id+'">Heute noch nicht frei gestanden</button>';
+    }else
     h+='<button class="btn primary big" data-act="hold" data-id="'+e.id+'">Hold starten'+(cfg.settings.prep?' · '+cfg.settings.prep+' s Vorlauf':'')+'</button>';
   }else if(e.type==='ladder'){
     h+=ladderPanel(e);
   }else{
     var d=draftFor(e);
-    h+='<div class="row"><span>'+esc(e.lab||'Wiederholungen')+'</span><div class="stepper"><button data-act="adj" data-f="reps" data-id="'+e.id+'" data-d="-1" aria-label="Eine weniger">−</button>'+
+    var sdO=sidesOn(e);
+    if(sdO) h+='<div class="row"><span>Links</span><div class="stepper"><button data-act="adj" data-f="repsL" data-id="'+e.id+'" data-d="-1" aria-label="Links eine weniger">−</button>'+
+       '<output>'+d.repsL+'</output><button data-act="adj" data-f="repsL" data-id="'+e.id+'" data-d="1" aria-label="Links eine mehr">+</button></div></div>';
+    h+='<div class="row"><span>'+(sdO?'Rechts':esc(e.lab||'Wiederholungen'))+'</span><div class="stepper"><button data-act="adj" data-f="reps" data-id="'+e.id+'" data-d="-1" aria-label="Eine weniger">−</button>'+
        '<output>'+d.reps+'</output><button data-act="adj" data-f="reps" data-id="'+e.id+'" data-d="1" aria-label="Eine mehr">+</button></div></div>';
     h+='<div class="row"><span>Zusatzgewicht</span><div class="stepper"><button data-act="adj" data-f="w" data-id="'+e.id+'" data-d="-2.5" aria-label="Weniger Gewicht">−</button>'+
        '<output>'+(d.w>0?d.w+' kg':'ohne')+'</output><button data-act="adj" data-f="w" data-id="'+e.id+'" data-d="2.5" aria-label="Mehr Gewicht">+</button></div></div>';
-    h+='<button class="btn primary big" data-act="log" data-id="'+e.id+'">Satz fertig: '+d.reps+'×'+(d.w>0?' +'+d.w+' kg':'')+' · Pause '+mmss(e.rest||90)+'</button>';
+    h+='<button class="btn primary big" data-act="log" data-id="'+e.id+'">Satz fertig: '+(sdO?'L '+d.repsL+' · R '+d.reps:d.reps+'×')+(d.w>0?' +'+d.w+' kg':'')+' · Pause '+mmss(restSecs(e))+'</button>';
+    if(sdO&&d.repsL!==d.reps) h+='<p class="note" style="margin:6px 0 0">Für die Steigerung zählt das schwächere Bein ('+Math.min(d.reps,d.repsL)+'). Tipp: mit dem schwächeren Bein beginnen.</p>';
   }
-  m+='<div><span class="note">Beschwerden heute</span><div class="seg wrapseg" role="group" aria-label="Beschwerden heute">'+JOINTS.map(function(j){var on=((days[ymd(new Date())]&&days[ymd(new Date())].pain&&days[ymd(new Date())].pain[e.id])||[]).indexOf(j)>=0;return '<button aria-pressed="'+on+'" data-act="pain" data-id="'+e.id+'" data-v="'+j+'">'+j+'</button>'}).join('')+'</div></div>';
+  m+='<div><span class="note">Beschwerden heute</span><div class="seg wrapseg" role="group" aria-label="Beschwerden heute">'+JOINTS.map(function(j){var on=((days[todayKey()]&&days[todayKey()].pain&&days[todayKey()].pain[e.id])||[]).indexOf(j)>=0;return '<button aria-pressed="'+on+'" data-act="pain" data-id="'+e.id+'" data-v="'+j+'">'+j+'</button>'}).join('')+'</div></div>';
+  if(e.per&&e.type==='reps') m+='<div class="row"><span>Beine einzeln zählen</span><div class="seg" role="group" aria-label="Beine einzeln zählen"><button aria-pressed="'+sidesOn(e)+'" data-act="sides" data-id="'+e.id+'" data-v="1">Ja</button><button aria-pressed="'+!sidesOn(e)+'" data-act="sides" data-id="'+e.id+'" data-v="0">Nein</button></div></div>';
   if(e.type==='time') m+='<button class="btn small" data-act="manhold" data-id="'+e.id+'">Hold ohne Timer eintragen (Vorgabe, dann korrigieren)</button>';
   if(e.type==='ladder') m+='<button class="btn small" data-act="ladderfull" data-id="'+e.id+'">Ganze Serie eintragen</button>';
   if(tsets.length) m+='<button class="link" data-act="dellast" data-id="'+e.id+'">Letzten Satz von heute löschen</button>';
@@ -1549,7 +1673,12 @@ function panel(e){
   return h+'</div>';
 }
 /* ---------- coaching engine: emphasis, goals, progression suggestions ---------- */
-function todayKey(){return ymd(new Date())}
+/* the training day: a session started before midnight and still running (set within 3 h, not finished) keeps its date until 4 am */
+function todayKey(){
+  var n=new Date(), t=ymd(n), s=cfg&&cfg.startedDay;
+  if(s&&s<t&&n.getHours()<4){var d=days[s];if(d&&!d.end&&(d.sets||[]).length){var lt=Math.max.apply(null,d.sets.map(function(x){return x.t||0}));if(Date.now()-lt<3*3600e3)return s}}
+  return t;
+}
 function dayKeys(){return Object.keys(days).filter(function(k){return (days[k].sets||[]).length}).sort()}
 function setsOn(k,id){return ((days[k]&&days[k].sets)||[]).filter(function(s){return s.e===id})}
 function sessionsOf(id){return dayKeys().filter(function(k){return setsOn(k,id).length})}
@@ -1572,7 +1701,10 @@ function goalText(e){
   return 'frei';
 }
 function subText(e){
-  return [e.ladder[e.level]||'',goalText(e).replace(/ \(Ziel bis [^)]*\)/,'')].filter(Boolean).join(' · ');
+  var nx=nextStage(e), sd=sideNext(e,nx.stage);
+  if(nx.sup&&!nx.bi){var n2=plannedToday(e),c2=setsOn(todayKey(),e.id).length;if(nx.sup.freeNow)return [nx.stage,nx.sup.min+' min frei üben','Ziel '+(e.target||0)+' s'].join(' · ');return [nx.stage,holdTgt(e)+' s',(c2<n2?'Satz '+(c2+1)+' von '+n2:'')].filter(Boolean).join(' · ')}
+  if(nx.bi&&e.type==='time'){var n=plannedToday(e),c=setsOn(todayKey(),e.id).length;return [nx.stage+(sd?' ('+(sd.charAt(0)==='r'?'rechts':'links')+')':''),holdTgt(e)+' s',(nx.bi.skip?'heute ohne neue Stufe':'Übergang')+(c<n?', Satz '+(c+1)+' von '+n:'')].join(' · ')}
+  return [(nx.stage||'')+(sd?' ('+(sd.charAt(0)==='r'?'rechts':'links')+')':''),goalText(e).replace(/ \(Ziel bis [^)]*\)/,'')].filter(Boolean).join(' · ');
 }
 /* ---------- training logic helpers ---------- */
 /* Hold targets per stage [start, top] in seconds. Harder stages start lower. Rule-of-thumb values, editable per exercise via stageT. */
@@ -1607,14 +1739,25 @@ function ladderBack(e,d,k,why){
   return {kind:'info',day:k,title:e.name+': Grundstufe halten',text:'Die Leiter ist schon auf der leichtesten Stufe. Nimm dir etwas längere Pausen zwischen den Leitern.',why:why};
 }
 function repsBack(e,k,w,why){
-  if(e.weighted&&w>0){var nw=round25(w*0.9);if(nw>=w)nw=Math.max(0,w-2.5);return backSug(e,k,{wt:nw},(nw>0?kgTxt(nw)+' kg':'Ohne Zusatzgewicht')+' statt '+kgTxt(w)+' kg, Bereich '+e.rmin+'–'+e.rmax+'.',why)}
-  if(e.level>0) return backSug(e,k,{level:e.level-1},'Zurück zu „'+e.ladder[e.level-1]+'", Bereich '+e.rmin+'–'+e.rmax+'.',why);
+  if(weightedNow(e)&&w>0){var nw=round25(w*0.9);if(nw>=w)nw=Math.max(0,w-2.5);return backSug(e,k,{wt:nw},(nw>0?kgTxt(nw)+' kg':'Ohne Zusatzgewicht')+' statt '+kgTxt(w)+' kg, Bereich '+e.rmin+'–'+e.rmax+'.',why)}
+  if(e.level>0&&!e.rlow&&e.rmin>3) return backSug(e,k,{rmin:e.rmin-2,rmax:e.rmax-2,rlow:{rmin:e.rmin,rmax:e.rmax}},'Bereich '+(e.rmin-2)+'–'+(e.rmax-2)+' statt '+e.rmin+'–'+e.rmax+', die Stufe bleibt.',why);
+  if(recentStage(e,k)&&!(e.rebridged>=e.stageSince)) return rebridge(e,k,0,why);
+  if(e.level>0) return backSug(e,k,Object.assign({level:e.level-1},e.rlow?{rmin:e.rlow.rmin,rmax:e.rlow.rmax,rlow:null}:{}),'Zurück zu „'+e.ladder[e.level-1]+'", Bereich '+(e.rlow?e.rlow.rmin+'–'+e.rlow.rmax:e.rmin+'–'+e.rmax)+'.',why);
   if(e.rmin>3) return backSug(e,k,{rmin:e.rmin-2,rmax:e.rmax-2},'Bereich '+(e.rmin-2)+'–'+(e.rmax-2)+' statt '+e.rmin+'–'+e.rmax+'.',why);
   return null;
 }
+/* soon after a stage change: keep the new stage for 1–2 sets and do the rest in the old one for two more trainings, instead of dropping a whole stage */
+function recentStage(e,k){return e.level>0&&e.stageSince&&(parseYmd(k)-parseYmd(e.stageSince))/86400000<=28}
+function rebridge(e,k,T0,why){
+  var pr=e.ladder[e.level-1], pT=e.type==='time'?stageRange(e,e.level-1)[1]:0;
+  return backSug(e,k,Object.assign({bridge:{day:k,from:e.level-1,T:pT},rebridged:k},e.type==='time'?{target:T0}:{}),'Übergang verlängern: noch zwei Trainings mit '+(uniStage(e,e.ladder[e.level])?'2 Sätzen':'1 Satz')+' „'+e.ladder[e.level]+'“'+(e.type==='time'?' ('+T0+' s)':'')+', der Rest in „'+pr+'“.',why);
+}
 function timeBack(e,k,why){
-  var T=e.target||0, step=e.tstep||2, lo=e.tmin||T;
+  var T=e.target||0, step=e.tstep||2, lo=e.tmin||T, smin=stageRange(e,e.level)[0];
+  if(supportOf(e)) return T-step>=2?backSug(e,k,{target:T-step,tmin:Math.min(lo,T-step)},'Ziel '+(T-step)+' statt '+T+' s, freies Üben bleibt.',why):null;
   if(T-step>=lo&&T>lo) return backSug(e,k,{target:T-step},'Ziel '+(T-step)+' statt '+T+' s.',why);
+  if(e.level>0&&T>=smin&&T-step>=3) return backSug(e,k,{target:T-step,tmin:T-step},'Ziel '+(T-step)+' statt '+T+' s, die Stufe bleibt.',why);
+  if(recentStage(e,k)&&!(e.rebridged>=e.stageSince)) return rebridge(e,k,Math.max(3,Math.min(T,smin)),why);
   if(e.level>0){var r=stageRange(e,e.level-1);return backSug(e,k,{level:e.level-1,tmin:r[0],tmax:r[1],target:Math.max(r[0],r[1]-step)},'Zurück zu „'+e.ladder[e.level-1]+'", Ziel '+Math.max(r[0],r[1]-step)+' s.',why)}
   if(T>step) return backSug(e,k,{target:T-step,tmin:Math.min(lo,T-step)},'Ziel '+(T-step)+' statt '+T+' s.',why);
   return null;
@@ -1706,6 +1849,16 @@ function sugTime(e,k){
     var pss=pk&&pk>=lastChange(e)?setsOn(pk,e.id).filter(function(s){return s.s===stage}):[];
     if(fail(pss)){var tb=timeBack(e,k,'Zweimal in Folge deutlich unter dem Ziel von '+T+' s (längster Hold unter '+Math.round(T*0.8)+' s). Ein Schritt zurück, damit du sauber und mit voller Spannung hältst.');if(tb)return tb}
   }
+  /* free handstand block: one best hold per training. Two trainings in a row at or above the target raise it */
+  if(supportOf(e)){
+    var bst=Math.max.apply(null,ss.map(function(s){return s.v}));
+    if(bst<T) return null;
+    var fs=sessionsOf(e.id).filter(function(x){return x<k&&!lightDay(x)}), fk=fs[fs.length-1];
+    var fb=fk&&fk>=lastChange(e)?setsOn(fk,e.id).filter(function(s){return s.s===stage}):[];
+    if(!fb.length||Math.max.apply(null,fb.map(function(s){return s.v}))<T) return null;
+    var fst=Math.max(1,Math.min(5,Math.round(T*0.2)));
+    return {kind:'target',raise:true,to:T+fst,day:k,title:e.name+': Ziel '+(T+fst)+' s',text:'Freier Handstand: Ziel für den besten Hold von '+T+' auf '+(T+fst)+' s.',why:'Zweimal in Folge frei mindestens '+T+' s gehalten.'};
+  }
   if(ss.length<nmin) return null;
   var good=ss.filter(function(s){return s.v>=T}).length;
   if(good<nmin) return null;
@@ -1751,7 +1904,8 @@ function sugReps(e,k){
     if(rss.length<n||!rss.every(function(s){return s.v>=e.rmax})) return null;
     why='Zweimal in Folge alle '+n+' Sätze mit '+e.rmax+' oder mehr Wiederholungen geschafft.'+CAREFUL_WHY;
   }
-  if(e.weighted){
+  if(e.rlow) return {kind:'rmax',day:k,title:e.name+': Bereich wieder anheben',text:'Zurück zum Bereich '+(e.rmin+2)+'–'+(e.rmax+2)+' Wiederholungen.',why:why};
+  if(weightedNow(e)){
     var w=Math.max.apply(null,last.map(function(s){return s.w||0})), nw=w>0?w+(e.wstep||2.5):5;
     return {kind:'weight',to:nw,day:k,title:e.name+': mehr Gewicht',text:kgTxt(nw)+' kg Zusatzgewicht, Ziel wieder '+e.rmin+'–'+e.rmax+' Wiederholungen.',why:why};
   }
@@ -1794,7 +1948,7 @@ function applySug(e,s){
   else if(s.kind==='back'){Object.keys(s.set).forEach(function(f){e[f]=s.set[f]});if(s.set.level!=null)e.stageSince=t;if(s.pain)e.painBack=s.day;if(s.set.wt!=null)delete draft[e.id];up('Zurück: '+s.text.replace(/\.$/,''))}
   else if(s.kind==='target'){e.target=s.to;if(s.raise)e.tmax=s.to;up('Ziel '+s.to+' s')}
   else if(s.kind==='weight'){e.wt=s.to;delete draft[e.id];up(s.to+' kg')}
-  else if(s.kind==='rmax'){e.rmin+=2;e.rmax+=2;up(e.rmin+'–'+e.rmax+' Wdh')}
+  else if(s.kind==='rmax'){e.rmin+=2;e.rmax+=2;delete e.rlow;up(e.rmin+'–'+e.rmax+' Wdh')}
   e.evalDay=s.day; cleanUps(e);
   saveCfg();
 }
@@ -1805,7 +1959,7 @@ function stageProgress(e){
   var ks=sessionsOf(e.id).filter(function(k){return setsOn(k,e.id).some(function(x){return x.s===st})});
   if(e.type==='ladder'){var tot=ks.length?setsOn(ks[ks.length-1],e.id).reduce(function(a,x){return a+(x.s===st?x.v:0)},0):0,vc=e.vcap||75;return {p:tot/vc,l:tot+' von '+vc+' Wiederholungen pro Training'}}
   var b=ks.length?Math.max.apply(null,setsOn(ks[ks.length-1],e.id).filter(function(x){return x.s===st}).map(function(x){return x.v})):0;
-  if(e.weighted) return null;
+  if(weightedNow(e)) return null;
   return {p:e.rmax>e.rmin?(b-e.rmin)/(e.rmax-e.rmin):1,l:'Bester Satz '+b+' von '+e.rmax+' Wdh.'};
 }
 function stageForecast(e){
@@ -2086,7 +2240,7 @@ function nextStepHtml(e){
     var pc=e.pcap||(rungs(e.peak||3,e.base).length>5?8:6);
     head='Steigerung der Leiter';t='Zuerst mehr Serien (bis '+(e.smax||5)+' oder höchstens '+(e.vcap||75)+' Wiederholungen), dann wandert die Leiter nach oben und startet wieder mit 3 Serien. Ab Spitze '+pc+' kommt Zusatzgewicht dazu ('+kgTxt(e.lwstep||2.5)+' kg Schritte)'+(e.weight>0?'. Aktuell +'+kgTxt(e.weight)+' kg':'')+'. Klappt die Leiter zweimal nicht, geht die App einen Schritt zurück.';
   }else if(e.rmax){
-    if(e.weighted){head='Nächster Schritt: mehr Gewicht';t='Wenn alle '+(e.sets||3)+' Sätze '+e.rmax+' Wiederholungen erreichen, kommen '+kgTxt(e.wstep||2.5)+' kg dazu.'}
+    if(weightedNow(e)){head='Nächster Schritt: mehr Gewicht';t='Wenn alle '+(e.sets||3)+' Sätze '+e.rmax+' Wiederholungen erreichen, kommen '+kgTxt(e.wstep||2.5)+' kg dazu.'}
     else if(nxt){head='Nächste Stufe: '+nxt;t='Aufsteigen kannst du, wenn alle '+(e.sets||3)+' Sätze '+e.rmax+' Wiederholungen erreichen und die Ausführung sauber war.'}
     else{head='Letzte Stufe';t='Wenn alle Sätze '+e.rmax+' Wiederholungen erreichen, rückt der Bereich um 2 Wiederholungen nach oben, bis höchstens '+(e.rcap||15)+'.'}
   }
@@ -2104,7 +2258,7 @@ function sparkPts(e,since){
     return {k:k,y:y,lab:lab};
   }).filter(Boolean);
 }
-function sparkStage(e){var ls=lastSet(e.id);return (ls&&ls.s&&e.type!=='ladder')?ls.s:e.ladder[e.level]}
+function sparkStage(e){if(supportOf(e))return e.ladder[e.level];var ls=lastSet(e.id);return (ls&&ls.s&&e.type!=='ladder')?ls.s:e.ladder[e.level]}
 function fmtKg(w){return String(w).replace('.',',')+' kg'}
 function sparkSvg(p){
   var W=120,H=38,n=p.length,mn=Math.min.apply(null,p.map(function(a){return a.y})),mx=Math.max.apply(null,p.map(function(a){return a.y}));
@@ -2343,7 +2497,7 @@ function ladderPanel(e){
     return '<span class="'+cls+'" role="listitem" aria-label="'+n+' Wiederholungen'+(i<onN?', geschafft':'')+'" style="--h:'+Math.round(18+82*n/mx)+'%;--i:'+i+'"><i></i><b>'+n+'</b></span>';
   }).join('')+'</div>';
   var lastRung=st.r===st.rr.length-1;
-  h+='<button class="btn primary big" data-act="rung" data-id="'+e.id+'">'+st.rr[st.r]+' Wdh geschafft'+(lastRung?' · Pause '+mmss(e.rest||120):'')+'</button>';
+  h+='<button class="btn primary big" data-act="rung" data-id="'+e.id+'">'+st.rr[st.r]+' Wdh geschafft'+(lastRung?' · Pause '+mmss(restSecs(e)):'')+'</button>';
   var td=ladderDay(e,todayKey());
   if(td.p!=null&&td.done>=tot){
     h+='<div class="row"><span>Wie war die Leiter?</span><div class="seg" role="group" aria-label="Bewertung">'+
@@ -2580,9 +2734,9 @@ function summaryCard(k){
 }
 var todayFocus=false, foldOpen={};
 document.addEventListener('toggle',function(ev){var t=ev.target;if(t&&t.getAttribute&&t.getAttribute('data-fold'))foldOpen[t.getAttribute('data-fold')]=t.open},true);
-function noteFoldHtml(){var tdk=ymd(new Date()),n=(days[tdk]&&days[tdk].note)||'';return '<details class="notefold" data-fold="note"'+(n||foldOpen.note?' open':'')+'><summary>Notiz zur Einheit</summary><div class="field"><label class="sr" for="day-note">Notiz zur Einheit</label><textarea id="day-note" placeholder="Schlaf, Stimmung, Schmerzen, Besonderes …">'+esc(n)+'</textarea></div></details>'}
+function noteFoldHtml(){var tdk=todayKey(),n=(days[tdk]&&days[tdk].note)||'';return '<details class="notefold" data-fold="note"'+(n||foldOpen.note?' open':'')+'><summary>Notiz zur Einheit</summary><div class="field"><label class="sr" for="day-note">Notiz zur Einheit</label><textarea id="day-note" placeholder="Schlaf, Stimmung, Schmerzen, Besonderes …">'+esc(n)+'</textarea></div></details>'}
 function noteCardHtml(){
-  var tdk=ymd(new Date());
+  var tdk=todayKey();
   return '<section class="card pad"><div class="field"><label for="day-note">Notiz zur Einheit</label><textarea id="day-note" placeholder="Schlaf, Stimmung, Schmerzen, Besonderes …">'+esc((days[tdk]&&days[tdk].note)||'')+'</textarea></div></section>';
 }
 function weekStrip(noFlame){
@@ -2707,7 +2861,33 @@ function nextBarSync(){
   else bar.hidden=false;
 }
 /* start screen: before the first set of the day only which unit is due, and one button */
-function newsCard(){
+/* update pop-up in two steps: an animated "Servus Paul!" (just for fun, everyone is Paul), then the news since the last version seen */
+var newsStep=0;
+function newsPop(){
+  var old=document.getElementById('newspop');
+  var seen=cfg.seenVer||0;
+  if(seen>=APPNUM||!cfg.onboarded||obStep!=null||tourI!=null){if(old)old.parentNode.removeChild(old);return}
+  var vs=[]; for(var v=APPNUM;v>seen&&v>APPNUM-4;v--) if(NEWS[v]) vs.push(v);
+  if(!vs.length){cfg.seenVer=APPNUM;saveCfg();return}
+  var h;
+  if(newsStep===0){
+    var word=function(w,d0){return w.split('').map(function(c,i){return '<span style="--d:'+(d0+i*0.06).toFixed(2)+'s">'+esc(c)+'</span>'}).join('')};
+    h='<div class="np-card np-hello" role="document">'+
+      '<p class="np-big" aria-label="Servus Paul!"><span class="np-w1">'+word('Servus',0.25)+'</span></p>'+
+      '<p class="np-fire" aria-hidden="true">'+'Paul'.split('').map(function(c,i){return '<span class="fl'+i+'" style="--b:'+(/[a-zäöü]/.test(c)&&!/[lbdfhkt]/.test(c)?54:76)+'%;--d:'+(0.75+i*0.18).toFixed(2)+'s;--t:'+(0.9+((i*37)%5)*0.13).toFixed(2)+'s">'+esc(c)+'</span>'}).join('')+
+        '<i class="np-emb">'+[0,1,2,3,4,5,6,7,8,9].map(function(k){return '<b style="--x:'+(8+k*9.4).toFixed(1)+'%;--e:'+(1.6+(k%4)*0.35).toFixed(2)+'s;--ed:'+(1.4+(k*0.23)%1.6).toFixed(2)+'s"></b>'}).join('')+'</i></p>'+
+      '<p class="np-sub">Version '+APPNUM+' ist da.</p>'+
+      '<button class="btn primary big np-go" data-act="newsnext">Was ist neu?</button></div>';
+  }else{
+    h='<div class="np-card np-list" role="document"><p class="np-ttl">Neu in Version '+APPNUM+'</p>'+
+      vs.map(function(v,i){return '<div class="np-v" style="--d:'+(0.08+i*0.08).toFixed(2)+'s">'+(vs.length>1?'<span class="np-chip">Version '+v+'</span>':'')+'<ul>'+NEWS[v].map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul></div>'}).join('')+
+      '<button class="btn primary big" data-act="newsok">Alles klar, los geht’s</button></div>';
+  }
+  if(!old){old=document.createElement('div');old.id='newspop';old.setAttribute('role','dialog');old.setAttribute('aria-modal','true');old.setAttribute('aria-label','Neu in Version '+APPNUM);document.body.appendChild(old)}
+  if(old.getAttribute('data-h')!==h){old.innerHTML=h;old.setAttribute('data-h',h)}
+}
+function newsCard(){return ''}
+function newsCardOld(){
   var seen=cfg.seenVer||0; if(seen>=APPNUM) return '';
   var items=[]; for(var v=APPNUM;v>seen&&v>APPNUM-3;v--) (NEWS[v]||[]).forEach(function(t){items.push(t)});
   if(!items.length) return '';
@@ -2784,7 +2964,7 @@ function viewToday(){
      })()+(focus?'':weekStrip(true))+(focus?'<button class="hadj" data-act="tedit" aria-label="Heute anpassen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>':'')+'</section>';
   fxS.ringNext=frac; if(rFresh) fxS.unitDone=true;
   if(list.length&&frac>0&&frac<1) h+='<div class="tbar" aria-hidden="true"><i style="width:'+Math.round(frac*100)+'%"></i></div>';
-  var tdk0=ymd(new Date()), cust=cfg.mode!=='free'&&!!(days[tdk0]&&days[tdk0].custom);
+  var tdk0=todayKey(), cust=cfg.mode!=='free'&&!!(days[tdk0]&&days[tdk0].custom);
   if(!focus) h+='<div class="row" style="margin:0 0 12px"><button class="btn small" data-act="tedit" aria-expanded="'+editToday+'">'+(editToday?'Fertig':'Heute anpassen')+'</button>'+(cust?'<span class="note">Heute angepasst</span>':'')+'</div>';
   if(editToday){
     var ids0=todayIds(), tov=(days[tdk0]&&days[tdk0].setsOv)||{};
@@ -3097,10 +3277,20 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='09.12.2026 (Version 39.3)';
-var APPNUM=39;
+var APPVER='13.12.2026 (Version 43.4)';
+var APPNUM=43;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
+  43:['Training über Mitternacht bleibt ein Training und zählt nicht mehr doppelt.',
+      'Stufe „Mit Gewicht“ (z. B. Kniebeugen, Pistols, Ausfallschritte): Die App steigert jetzt das Gewicht in 2,5-kg-Schritten.',
+      'Zeitbudget 30 Minuten jetzt auch in den Einstellungen wählbar.',
+      '„So denkt die App“ in den Einstellungen erklärt jetzt auch Übergang, freien Handstand und Beine einzeln.'],
+  42:['Handstand frei: Statt eines Satzes gibt es jetzt einen Übungsblock (5–12 min). Abdrücken, so oft du willst, ein leiser Sekundentakt hilft beim Mitzählen. Danach den besten Hold eintragen, dann Brust zur Wand mit eigenem Ziel bis 60 s.',
+      'Bulgarian Split Squats, Pistols & Co.: linkes und rechtes Bein werden einzeln gezählt. Die Steigerung richtet sich nach dem schwächeren Bein.',
+      'Front Lever und Leitern mit Zusatzgewicht: 2:30 Pause für bessere Qualität pro Satz.'],
+  41:['Handstand frei: Jedes Training erst freie Versuche, danach Brust zur Wand für Linie und Ausdauer, das Ziel steigt bis 60 s.','Sanftere Rückschritte: erst ein kleineres Ziel, kurz nach einem Aufstieg ein verlängerter Übergang statt sofort eine ganze Stufe zurück.'],
+  40:['Übergang zur neuen Stufe: Bei einbeinigen Holds wie One-Leg Tuck sind die ersten 2 Sätze in der neuen Stufe, ein Satz pro Bein. Die Karte zeigt immer, in welcher Stufe und mit welchem Bein der nächste Satz ist.',
+      'Bei „Nicht so fit“ macht die App im Übergang alle Sätze in der alten Stufe. Klappt die neue Stufe nicht, kannst du sie für heute auslassen.'],
   39:['Versehentlich gestartet? Oben rechts steht „Abbrechen“, solange noch kein Satz eingetragen ist.',
       'Sicherung direkt teilen, zum Beispiel nach Google Drive. Außerdem bittet die App Chrome, deine Daten dauerhaft zu behalten.',
       'Die Konstanz-Punkte stecken jetzt in der Flammen-Karte, ein Block weniger in der Statistik.'],
@@ -3114,12 +3304,15 @@ function logicHtml(){
      '<b>Bewertung nach der Leiter</b> (Leicht · Passt · Hart, erscheint wenn alle Serien geschafft sind): „Leicht“ steigert schon nach einer Einheit, „Hart“ hält die Leiter, zweimal „Hart“ geht einen Schritt zurück. Ohne Bewertung zählt „Passt“.',
      '<b>Leitern:</b> Nach 2 kompletten Einheiten (oder einmal „leicht“) kommt eine Serie dazu, bis 5 Serien oder höchstens 75 Wiederholungen. Dann rutscht die Leiter eine Stufe höher und startet wieder mit 3 Serien. Ab Spitze 6 kommen 2,5 kg dazu.',
      '<b>Wiederholungen:</b> Doppelte Progression. Schaffen alle Sätze das obere Ende des Bereichs, kommt Gewicht oder die nächste Stufe dazu. Der Bereich wächst höchstens bis 15.',
-     '<b>Holds:</b> Schaffen genug Holds das Ziel, wird es länger. Am oberen Ende kommt die nächste Stufe mit kürzerem Startziel. Bei Skills wie Front Lever und Handstand gilt eine Mindestzeit von 2–4 Wochen pro Stufe, weil Sehnen sich langsamer anpassen.'
+     '<b>Holds:</b> Schaffen genug Holds das Ziel, wird es länger. Am oberen Ende kommt die nächste Stufe mit kürzerem Startziel. Bei Skills wie Front Lever und Handstand gilt eine Mindestzeit von 2–4 Wochen pro Stufe, weil Sehnen sich langsamer anpassen.',
+     '<b>Neue Stufe:</b> Die ersten zwei Trainings sind ein Übergang: der erste Satz (bei einbeinigen Holds die ersten zwei, je ein Bein) in der neuen Stufe, der Rest in der alten. Bei „Nicht so fit“ oder „Klappt heute nicht“ bleibt es an dem Tag bei der alten Stufe.',
+     '<b>Freier Handstand:</b> Erst ein Übungsblock (5–12 min, bester Hold zählt; zweimal am Ziel = 20 % mehr), danach Brust zur Wand mit eigenem Ziel bis 60 s.',
+     '<b>Beine einzeln:</b> Bei Übungen pro Bein zählt für die Steigerung das schwächere Bein.'
    ])+
    sec('Zurückgehen',[
      'Leiter zweimal hintereinander nicht komplett oder zweimal „hart“: eine Serie weniger, sonst die Leiter eine Stufe tiefer.',
-     'Zweimal kein Satz im Zielbereich: etwa 10 % weniger Gewicht oder die vorige Stufe.',
-     'Hold zweimal deutlich unter dem Ziel (unter 80 %): kürzeres Ziel oder die vorige Stufe.',
+     'Zweimal kein Satz im Zielbereich: mit Gewicht etwa 10 % weniger. Ohne Gewicht erst ein etwas niedrigerer Bereich, kurz nach einem Aufstieg ein verlängerter Übergang, erst dann die vorige Stufe.',
+     'Hold zweimal deutlich unter dem Ziel (unter 80 %): erst ein kürzeres Ziel, notfalls etwas unter dem Startwert der Stufe, kurz nach einem Aufstieg ein verlängerter Übergang, erst dann die vorige Stufe. Beim freien Handstand wird nur das Ziel kürzer.',
      'Beschwerden an 2 der letzten 3 Einheiten: ein Schritt zurück. Nach einem einzelnen Tag mit Beschwerden wird nicht gesteigert.'
    ])+
    sec('Erholung',[
@@ -3149,7 +3342,7 @@ function viewSettings(){
      [2,3,4,5].map(function(n){return '<button aria-pressed="'+((cfg.settings.goal||3)===n)+'" data-act="goal" data-v="'+n+'">'+n+'</button>'}).join('')+'</div>'+
      '<p class="note" style="margin-top:8px">Das ist dein Wochenziel in der Statistik.</p></section>';
   h+='<section class="card pad"><h2>Zeit pro Einheit</h2><div class="seg" role="group" aria-label="Zeitbudget">'+
-     [45,60,75,90].map(function(n){return '<button aria-pressed="'+(budget()===n)+'" data-act="budget" data-v="'+n+'">'+n+' min</button>'}).join('')+'</div>'+
+     [30,45,60,75,90].map(function(n){return '<button aria-pressed="'+(budget()===n)+'" data-act="budget" data-v="'+n+'">'+n+' min</button>'}).join('')+'</div>'+
      '<p class="note" style="margin-top:8px">Ohne Aufwärmen. Die Plan-Prüfung hält sich daran: Neue Übungen kommen nur dazu, wenn sie reinpassen, sonst als Tausch.</p></section>';
   h+='<section class="card pad"><h2>Krafttests</h2><div class="row"><span>Erinnerung</span><div class="seg" role="group" aria-label="Testhinweise">'+
      '<button aria-pressed="'+!!cfg.settings.testHints+'" data-act="testhints" data-v="1">An</button><button aria-pressed="'+!cfg.settings.testHints+'" data-act="testhints" data-v="0">Aus</button></div></div>'+
@@ -3176,7 +3369,7 @@ function viewSettings(){
      deferredInstall?'<button class="btn primary" data-act="install">Als App installieren</button><p class="note" style="margin-top:8px">Danach startet sie mit eigenem Symbol im Vollbild und funktioniert auch ohne Internet.</p>':
      '<p class="note">Öffne diese Seite in Chrome auf dem Handy und wähle im Menü (drei Punkte) „App installieren" oder „Zum Startbildschirm hinzufügen". Die Seite muss dafür über eine https-Adresse geöffnet sein, etwa von Netlify.</p>')+'</section>';
   h+='<section class="card pad"><h2>Daten sichern</h2><p class="note">Deine Daten liegen nur in diesem Browser. Sichere sie regelmäßig'+(canShareFiles()?', am besten mit „Sicherung teilen“ direkt nach Google Drive.':' als Datei.')+(persistState===true?' Chrome behält sie dauerhaft.':persistState===false?' Chrome hat dauerhaftes Speichern noch nicht bestätigt.':'')+(cfg.settings.lastBackup?' Letzte Sicherung: '+esc(labelDate(parseYmd(cfg.settings.lastBackup)))+'.':' Noch keine Sicherung erstellt.')+'</p>'+
-     '<div class="bkrow">'+(canShareFiles()?'<button class="btn primary" data-act="export" data-v="share">Sicherung teilen</button>':'')+'<button class="btn" data-act="export">'+(canShareFiles()?'Als Datei speichern':'Sicherung speichern')+'</button><label class="btn" for="imp-file" style="cursor:pointer">Sicherung laden</label><input type="file" id="imp-file" accept=".json,.txt,application/json,text/plain" style="position:absolute;width:1px;height:1px;opacity:0"></div>'+
+     '<div class="bkrow">'+(navigator.share?'<button class="btn primary" data-act="export" data-v="share">Sicherung teilen</button>':'')+'<button class="btn" data-act="export">'+(navigator.share?'Als Datei speichern':'Sicherung speichern')+'</button><label class="btn" for="imp-file" style="cursor:pointer">Sicherung laden</label><input type="file" id="imp-file" accept=".json,.txt,application/json,text/plain" style="position:absolute;width:1px;height:1px;opacity:0"></div>'+
      (impPending?'<div class="sg" style="margin-top:10px"><h3>Sicherung ersetzen?</h3><p>Deine jetzigen Daten werden durch die Sicherung ersetzt ('+Object.keys(impPending.days).length+' Tage'+(impPending.at?', erstellt am '+esc(impPending.at):'')+'). Das lässt sich nicht rückgängig machen.</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="impok">Ersetzen</button><button class="btn" data-act="impno">Abbrechen</button></div></div>':'')+
      (impMsg?'<p class="note" role="status" style="margin-top:8px">'+esc(impMsg)+'</p>':'')+'</section>';
   h+='<p class="note" id="store-note">'+esc(storeText())+'</p>';
@@ -3218,21 +3411,21 @@ var LIB=[
  {id:'archer',cat:'Pull',name:'Einarmiger Klimmzug – Vorstufen',type:'reps',ladder:['Archer-Klimmzüge','Typewriter','Einarmig negativ'],rmin:3,rmax:6,sets:3,rest:150,goals:['mu'],why:'Mehr Last pro Arm, wenn normale Klimmzüge leicht werden.',note:'Pro Seite zählen. Erst kommen, wenn 10+ saubere Klimmzüge sitzen.'},
  {id:'mu',cat:'Pull',name:'Muscle-up',type:'reps',ladder:['Explosive Klimmzüge (Brust zur Stange)','Muscle-up negativ','Muscle-up mit Band','Muscle-up'],rmin:3,rmax:6,sets:3,rest:150,goals:['mu'],why:'Der direkte Weg zum Muscle-up.',note:'Hoch und nah an die Stange ziehen, Übergang schnell.'},
  {id:'hang',cat:'Pull',name:'Hängen an der Stange',type:'time',ladder:['Passiv beidarmig','Aktiv (Schultern unten)','Einarmig mit Hilfe'],tmin:20,tmax:60,tstep:5,stageT:[[20,60],[15,45],[5,15]],rest:90,goals:['mu','health'],why:'Griffkraft und entlastende Dehnung für die Schulter.',note:'Griffkraft und Schultergesundheit.'},
- {id:'pushup',cat:'Push',name:'Liegestütze',type:'reps',ladder:['Hände erhöht','Boden','Diamant','Archer','Pseudo-Planche'],rmin:8,rmax:15,sets:3,rest:90,note:'Körperspannung, Ellbogen etwa 45° zum Körper.'},
+ {id:'pushup',cat:'Push',name:'Liegestütze',type:'reps',ladder:['Hände erhöht','Boden','Diamant','Archer','Pseudo-Planche'],rmin:8,rmax:15,sets:3,rest:90,why:'Die Grundübung fürs Drücken, von leicht bis Planche-Vorstufe skalierbar.',note:'Körperspannung, Ellbogen etwa 45° zum Körper.'},
  {id:'dips',cat:'Push',name:'Barren-Dips',type:'ladder',ladder:['Voller Umfang'],peak:4,series:3,rest:150,goals:['mu'],why:'Drückkraft für den Stützteil des Muscle-ups.',note:'Kurzer Stopp unten, Schultern nicht nach vorn fallen lassen.'},
  {id:'rdip',cat:'Push',name:'Ringdips',type:'reps',ladder:['Negativ','Mit Band','Voller Umfang','Ringe ausgedreht (RTO)'],rmin:5,rmax:10,sets:3,rest:150,goals:['mu'],why:'Stabilität und Kraft für den Muscle-up an den Ringen.',note:'Ringe nah am Körper, oben Arme ganz durchdrücken.'},
  {id:'rsup',cat:'Push',name:'Ringstütz',type:'time',ladder:['Ringe parallel','Ringe ausgedreht (RTO)'],tmin:15,tmax:45,tstep:5,stageT:[[15,45],[10,30]],rest:90,goals:['mu','health'],why:'Stütz-Stabilität, Vorstufe zu Ringdips und Ring-Muscle-up.',note:'Arme gestreckt, Ringe nah am Körper, Schultern tief.'},
  {id:'hspu',cat:'Push',name:'Handstand-Liegestütze – Weg',type:'reps',ladder:['Pike Push-ups','Pike mit Füßen erhöht','Wand-HSPU negativ','Wand-HSPU'],rmin:5,rmax:10,sets:3,rest:120,goals:['hs'],why:'Drückkraft über Kopf, macht den Handstand stabiler.',note:'Kopf vor die Hände ins Dreieck führen.'},
  {id:'hstand',cat:'Skills',name:'Handstand',type:'time',ladder:['Brust zur Wand','Rücken zur Wand (Fersen lösen)','Frei'],tmin:15,tmax:45,tstep:5,skill:true,stageT:[[20,45],[15,30],[5,15]],rest:90,goals:['hs'],why:'Kernübung für dein Ziel.',note:'Linie: Rippen rein, Schultern zu den Ohren schieben. Erst länger halten, dann die nächste Stufe.'},
- {id:'flever',cat:'Skills',name:'Front Lever',type:'time',ladder:['Tuck','Advanced Tuck','One-Leg','Straddle','Full'],tmin:8,tmax:15,tstep:1,skill:true,stageT:[[8,15],[6,12],[6,12],[3,8],[2,6]],rest:120,goals:['fl'],why:'Kernübung für dein Ziel.',note:'Arme gestreckt, Schulterblätter nach unten.'},
- {id:'blever',cat:'Skills',name:'Back Lever',type:'time',ladder:['Tuck','Advanced Tuck','Straddle','Full'],tmin:8,tmax:15,tstep:1,skill:true,stageT:[[8,15],[6,12],[3,8],[2,6]],rest:120,goals:['fl'],why:'Gegenstück zum Front Lever. Langsam aufbauen, belastet die Bizepssehne.',note:'Langsam aufbauen, belastet Bizepssehne und Schulter vorn.'},
- {id:'planche',cat:'Skills',name:'Planche',type:'time',ladder:['Planche Lean','Tuck','Advanced Tuck','Straddle'],tmin:8,tmax:15,tstep:1,skill:true,stageT:[[15,30],[8,15],[5,10],[2,6]],rest:120,note:'Schultern weit vor die Hände, Rücken rund schieben.'},
+ {id:'flever',cat:'Skills',name:'Front Lever',type:'time',ladder:['Tuck','Advanced Tuck','One-Leg','Straddle','Full'],tmin:8,tmax:15,tstep:1,skill:true,stageT:[[8,15],[6,12],[6,12],[3,8],[2,6]],rest:150,goals:['fl'],why:'Kernübung für dein Ziel.',note:'Arme gestreckt, Schulterblätter nach unten.'},
+ {id:'blever',cat:'Skills',name:'Back Lever',type:'time',ladder:['Tuck','Advanced Tuck','Straddle','Full'],tmin:8,tmax:15,tstep:1,skill:true,stageT:[[8,15],[6,12],[3,8],[2,6]],rest:150,goals:['fl'],why:'Gegenstück zum Front Lever. Langsam aufbauen, belastet die Bizepssehne.',note:'Langsam aufbauen, belastet Bizepssehne und Schulter vorn.'},
+ {id:'planche',cat:'Skills',name:'Planche',type:'time',ladder:['Planche Lean','Tuck','Advanced Tuck','Straddle'],tmin:8,tmax:15,tstep:1,skill:true,stageT:[[15,30],[8,15],[5,10],[2,6]],rest:150,why:'Der Druck-Skill: Kraft in Schultern und geraden Armen, Stufe für Stufe.',note:'Schultern weit vor die Hände, Rücken rund schieben.'},
  {id:'lsit',cat:'Skills',name:'L-Sit',type:'time',ladder:['Tuck','Ein Bein gestreckt','L-Sit','V-Sit-Ansatz'],tmin:10,tmax:30,tstep:2,stageT:[[10,20],[8,15],[8,20],[3,8]],rest:90,goals:['hs','fl'],why:'Kompression und Schulter-Depression, hilft Handstand und Front Lever.',note:'Schultern runterdrücken, Beine aktiv strecken.'},
  {id:'hollow',cat:'Rumpf',name:'Hollow Body Hold',type:'time',ladder:['Knie angewinkelt','Standard','Arme über Kopf'],tmin:20,tmax:60,tstep:5,stageT:[[20,45],[20,60],[15,40]],rest:60,goals:['hs','fl'],why:'Körperspannung für die Handstand-Linie und den Front Lever.',note:'Lendenwirbelsäule bleibt am Boden.'},
  {id:'copen',cat:'Rumpf',name:'Copenhagen Plank',type:'time',ladder:['Knie aufgelegt','Fuß aufgelegt'],tmin:15,tmax:40,tstep:5,stageT:[[15,40],[10,30]],rest:60,goals:['legs','health'],why:'Adduktoren, schützt die Leiste.',note:'Pro Seite. Adduktoren und seitlicher Rumpf.'},
  {id:'legr',cat:'Rumpf',name:'Hängendes Beinheben',type:'reps',ladder:['Knie anziehen','Beine gestreckt','Toes to Bar'],rmin:8,rmax:12,sets:3,rest:90,goals:['fl'],why:'Kompressionskraft und Rumpf am Gerät, hilft beim Front Lever.',note:'Ohne Schwung, kontrolliert ablassen.'},
  {id:'dflag',cat:'Rumpf',name:'Dragon Flag',type:'reps',ladder:['Tuck','Ein Bein','Negativ','Voll'],rmin:3,rmax:6,sets:3,rest:120,goals:['fl'],why:'Rumpfspannung in gestreckter Position, ähnlich wie im Front Lever.',note:'Körper vom Schulterblatt bis Fuß gerade.'},
- {id:'wheel',cat:'Rumpf',name:'Ab Wheel',type:'reps',ladder:['Von den Knien','Stehend halbe Strecke','Stehend voll'],rmin:6,rmax:10,sets:3,rest:90,note:'Becken leicht eingerollt, kein Hohlkreuz.'},
+ {id:'wheel',cat:'Rumpf',name:'Ab Wheel',type:'reps',ladder:['Von den Knien','Stehend halbe Strecke','Stehend voll'],rmin:6,rmax:10,sets:3,rest:90,why:'Sehr starker Reiz für die vordere Rumpfkette gegen Hohlkreuz.',note:'Becken leicht eingerollt, kein Hohlkreuz.'},
  {id:'pistol',cat:'Beine',name:'Pistol Squats',type:'reps',ladder:['Auf Box sitzend','Mit Festhalten','Frei','Mit Gewicht'],rmin:5,rmax:8,sets:3,rest:120,goals:['legs'],why:'Einbeinige Kraft und Beweglichkeit ohne Gerät.',note:'Pro Bein. Knie folgt der Fußspitze.'},
  {id:'shrimp',cat:'Beine',name:'Shrimp Squats',type:'reps',ladder:['Mit Festhalten','Frei','Hinteres Knie angehoben'],rmin:5,rmax:8,sets:3,rest:120,goals:['legs'],why:'Einbeinige Kniebeuge mit Fokus auf den Quadrizeps.',note:'Pro Bein, hinteres Knie tippt sanft auf.'},
  {id:'bulg',cat:'Beine',name:'Bulgarian Split Squats',type:'reps',ladder:['Körpergewicht','Mit Gewicht'],rmin:6,rmax:10,sets:3,rest:120,goals:['legs'],why:'Einbeinige Kraft, einfach mit Gewicht zu steigern.',note:'Pro Bein, langsam und tief.'},
@@ -3964,6 +4157,7 @@ function render(){
   try{fxRun()}catch(err){}
   try{nextBarSync()}catch(err){}
   try{xFloatSync()}catch(err){}
+  try{newsPop()}catch(err){}
   if(tabIn&&!viewEnter){tabIn=false;v.classList.remove('tabin');void v.offsetWidth;v.classList.add('tabin');setTimeout(function(){v.classList.remove('tabin')},500)}else tabIn=false;
   if(viewEnter){viewEnter=false;v.classList.add('enter');setTimeout(function(){v.classList.remove('enter')},900)}
   if(pendingScroll){var ps=pendingScroll;pendingScroll=null;setTimeout(function(){var el=document.querySelector(/^[.#]/.test(ps)?ps:'.ex-head[data-id="'+ps+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'})},60)}
@@ -3988,7 +4182,7 @@ document.addEventListener('click',function(ev){
     case 'theme': cfg.settings.theme=(curTheme()==='dark'?'light':'dark'); saveCfg(); break;
     case 'themeset': cfg.settings.theme=v; saveCfg(); break;
     case 'pain':
-      var pk=ymd(new Date()); if(!days[pk]) days[pk]={sets:[]};
+      var pk=todayKey(); if(!days[pk]) days[pk]={sets:[]};
       days[pk].pain=days[pk].pain||{}; var pl=days[pk].pain[id]||[], pi=pl.indexOf(v);
       if(pi>=0) pl.splice(pi,1); else {pl.push(v);painAsk=id;pendingScroll='.painbox'}
       if(!pl.length&&painAsk===id) painAsk=null;
@@ -4020,6 +4214,7 @@ document.addEventListener('click',function(ev){
           setTimeout(function(){URL.revokeObjectURL(url)},4000);
           cfg.settings.lastBackup=todayKey(); saveCfg(); impMsg=msg||'Sicherung wurde erstellt. Sie liegt in deinen Downloads.';
         };
+        if(v==='share'&&navigator.share&&!canShareFiles()){saveFile('Dieser Browser kann keine Dateien teilen. Die Sicherung liegt stattdessen in deinen Downloads.');break}
         if(v==='share'&&canShareFiles()){
           var sf=null; try{sf=new File([blob],'repmaster-sicherung-'+todayKey()+'.txt',{type:'text/plain'})}catch(e){}
           if(sf&&navigator.canShare({files:[sf]})){
@@ -4076,7 +4271,7 @@ document.addEventListener('click',function(ev){
       else if(f==='sets'||f==='setsHi'||f==='setsLo'){e[f]=Math.max(1,(e[f]||(f==='setsHi'?5:3))+d);saveCfg()}
       else if(f==='rmin'){e.rmax=e.rmax||8;e.rmin=Math.max(1,Math.min(e.rmax,(e.rmin||5)+d));saveCfg()}
       else if(f==='rmax'){e.rmin=e.rmin||5;e.rmax=Math.max(e.rmin,(e.rmax||8)+d);saveCfg()}
-      else{var dr=draftFor(e);if(f==='reps')dr.reps=Math.max(0,dr.reps+d);else dr.w=Math.max(0,Math.round((dr.w+d)*10)/10)}
+      else{var dr=draftFor(e);if(f==='reps')dr.reps=Math.max(0,dr.reps+d);else if(f==='repsL')dr.repsL=Math.max(0,dr.repsL+d);else dr.w=Math.max(0,Math.round((dr.w+d)*10)/10)}
       break;
     case 'beat': if(e){e.beat=+v;saveCfg()} break;
     case 'hold': if(e){startHold(id)} return;
@@ -4102,7 +4297,8 @@ document.addEventListener('click',function(ev){
     case 'log':
       if(!e) return;
       var dd=draftFor(e);
-      if(dd.reps>0){logSet(e,dd.reps,dd.w);audio();startRest(id);advance(id)}
+      if(sidesOn(e)){if(dd.reps>0||dd.repsL>0){logSet(e,Math.min(dd.reps,dd.repsL),dd.w,{vl:dd.repsL,vr:dd.reps});audio();startRest(id);advance(id)}}
+      else if(dd.reps>0){logSet(e,dd.reps,dd.w);audio();startRest(id);advance(id)}
       break;
     case 'testopen': testOpen=(testOpen===id)?null:id; delete testRes[id]; if(testOpen)pendingScroll='.tblock'; break;
     case 'testnow': tab='today'; openId=id; testOpen=id; delete testRes[id]; pendingScroll='.tblock'; break;
@@ -4168,11 +4364,12 @@ document.addEventListener('click',function(ev){
       advance(id);
       break;
     case 'dellast':
-      var k=ymd(new Date()), ss=(days[k]&&days[k].sets)||[];
+      var k=todayKey(), ss=(days[k]&&days[k].sets)||[];
       for(var i=ss.length-1;i>=0;i--){if(ss[i].e===id){ss.splice(i,1);break}}
       saveDay(k);
       break;
     case 'cancel':
+      if(T&&T.block){var bid=T.id;stopTimer();openId=bid;pendingScroll='[data-exid='+bid+']';break}
       var wasRest=T&&T.kind==='rest', rid=T&&T.id;
       stopTimer();
       if(wasRest&&cfg.settings.autoHold!==false){var rx=getEx(rid);if(rx&&rx.type==='time'&&doneCount(rx)<plannedToday(rx)){startHold(rid);return}}
@@ -4191,6 +4388,13 @@ document.addEventListener('click',function(ev){
     case 'sumopen': summaryOpen=true; window.scrollTo(0,0); break;
     case 'sumclose': summaryOpen=false; break;
     case 'reopen': var fk4=todayKey(); if(days[fk4]){if(days[fk4].end)days[fk4].end0=days[fk4].end;delete days[fk4].end;saveDay(fk4)} summaryOpen=false; break;
+    case 'bridgeoff': case 'bridgeon': (function(){var k=todayKey();if(!days[k])days[k]={sets:[],plan:weekType()};days[k].bridgeSkip=days[k].bridgeSkip||{};if(act==='bridgeoff')days[k].bridgeSkip[id]=1;else delete days[k].bridgeSkip[id];saveDay(k)})(); break;
+    case 'sides': if(e){e.sides=(v==='1');saveCfg();delete draft[e.id]} break;
+    case 'blktick': if(e){e.blkTick=(v==='1');saveCfg()} break;
+    case 'blkmin': if(e){e.blkMin=+v;saveCfg()} break;
+    case 'blkstart': if(e){var bm=(e.blkMin||8)*60;audio();blkDraft(e).ran=true;startTimer({kind:'rest',block:true,id:id,total:bm,endAt:Date.now()+bm*1000,horned:false})} return;
+    case 'blkadj': if(e){var bdr=blkDraft(e);bdr.v=Math.max(0,bdr.v+d)} break;
+    case 'blklog': case 'blkzero': if(e){var bv=act==='blkzero'?0:blkDraft(e).v;if(T&&T.block)stopTimer();logSet(e,bv,0,{blk:e.blkMin||8});delete blk[e.id];audio();startRest(id);showToast(bv?'Freies Üben: '+bv+' s eingetragen':'Eingetragen. Dranbleiben, das kommt.')} break;
     case 'manhold':
       if(e){var mT=holdTgt(e);logSet(e,Math.max(1,mT||10),0,{tg:mT||0});advance(id);moreId=id}
       break;
@@ -4233,7 +4437,8 @@ document.addEventListener('click',function(ev){
         if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go()})();
       return;
     case 'unstart': (function(){var k=todayKey();delete cfg.startedDay;if(days[k]&&!(days[k].sets||[]).length&&days[k].plan==='F'){delete days[k];try{saveDay(k)}catch(e){}}saveCfg();autoOpened=false;window.scrollTo(0,0);showToast('Kein Problem, es wurde nichts gespeichert.')})(); break;
-    case 'newsok': cfg.seenVer=APPNUM; saveCfg(); break;
+    case 'newsnext': newsStep=1; try{audio();SFX.start()}catch(err){} buzz([15,30,15]); break;
+    case 'newsok': cfg.seenVer=APPNUM; newsStep=0; saveCfg(); break;
     case 'startday': cfg.startedDay=todayKey(); saveCfg(); autoOpened=false; viewEnter=true; buzz([20,40,30]); try{audio();SFX.start()}catch(err){} window.scrollTo(0,0); break;
     case 'hday': histOpen[v]=!histOpen[v]; break;
     case 'hfil': histFil=v; histWeeks=6; histOpen={}; histPick=false; window.scrollTo(0,0); break;
@@ -4741,7 +4946,7 @@ document.addEventListener('change',function(ev){
   if(ev.target&&ev.target.classList&&ev.target.classList.contains('volr')){audio();var dc=ev.target.getAttribute('data-c');if(dc==='p')SFX.rest();else if(dc==='r')SFX.record();else SFX.tick();return}
   
   var nt=ev.target;
-  if(nt&&nt.id==='day-note'){var nk=ymd(new Date());if(!days[nk])days[nk]={sets:[]};days[nk].note=nt.value;if(!nt.value)delete days[nk].note;saveDay(nk);return}
+  if(nt&&nt.id==='day-note'){var nk=todayKey();if(!days[nk])days[nk]={sets:[]};days[nk].note=nt.value;if(!nt.value)delete days[nk].note;saveDay(nk);return}
   var t=ev.target; if(!t||t.id!=='imp-file'||!t.files||!t.files[0]) return;
   var rd=new FileReader();
   rd.onload=function(){
@@ -4757,7 +4962,7 @@ document.addEventListener('change',function(ev){
 });
 
 render(); renderDock();
-initStore().catch(function(){}).then(function(){loading=false;autoOpened=false;if(!cfg.seenVer){cfg.seenVer=cfg.onboarded?APPNUM-1:APPNUM;saveCfg()}askPersist();if(cfg.exercises&&cfg.exercises.filter(cleanUps).length)saveCfg();if(!cfg.jokerFrom){var jm=monday(new Date());jm.setDate(jm.getDate()+7);cfg.jokerFrom=ymd(jm);if(cfg.jokerSeen==null)cfg.jokerSeen=streakInfo(cfg.settings.goal||3).stock;saveCfg()}if(!cfg.onboarded){if(dayKeys().length){cfg.onboarded=true;saveCfg()}else{ob=obNew(false);obStep=0}}autoApply();if(cfg.flameSeen==null&&dayKeys().length){var F0=flameNow();cfg.flameSeen=F0.l;saveCfg()}render()});
+initStore().catch(function(){}).then(function(){loading=false;autoOpened=false;if(!cfg.seenVer){cfg.seenVer=cfg.onboarded?39:APPNUM;saveCfg()}askPersist();if(cfg.exercises&&cfg.exercises.filter(cleanUps).length)saveCfg();if(!cfg.jokerFrom){var jm=monday(new Date());jm.setDate(jm.getDate()+7);cfg.jokerFrom=ymd(jm);if(cfg.jokerSeen==null)cfg.jokerSeen=streakInfo(cfg.settings.goal||3).stock;saveCfg()}if(!cfg.onboarded){if(dayKeys().length){cfg.onboarded=true;saveCfg()}else{ob=obNew(false);obStep=0}}autoApply();if(cfg.flameSeen==null&&dayKeys().length){var F0=flameNow();cfg.flameSeen=F0.l;saveCfg()}render()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&autoApply()){render()}});
 (function(){
   var view=$('#view');
