@@ -914,6 +914,14 @@ body.obmode .nav{display:none}
 @keyframes npEmber{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(6px,-70px) scale(.3)}}
 @media (prefers-reduced-motion: reduce){#newspop,#newspop *,#newspop *::before,#newspop *::after{animation:none!important}#newspop .np-fire>span::before,#newspop .np-fire>span::after{opacity:.9}#newspop .np-emb{display:none}#newspop .np-burst{display:none}}
 
+
+/* pause screen */
+.pausestart{background:linear-gradient(160deg,#35524F 0%,#1E3836 100%)}
+.pausestart .st-orb{background:radial-gradient(circle at 50% 40%,rgba(143,170,166,.35),rgba(143,170,166,0) 70%);animation-duration:6s}
+.pausestart .ps-d{font-size:44px}
+.pausestart .st-m{max-width:30ch;text-align:center;line-height:1.4}
+.pausestart .st-go svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ps-note{max-width:40ch;margin-left:auto;margin-right:auto;text-align:center}
 </style>
 
 <div id="splash" role="dialog" aria-label="Begrüßung"><div class="glow"></div><svg id="spl-fig" viewBox="30 0 140 180" aria-hidden="true" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M44 176V60M156 176V60" stroke-width="3" opacity=".28"/><path d="M34 60H166" stroke-width="6" stroke="#8EF0E6"/><circle id="spl-ping" cx="100" cy="60" r="4" stroke="#8EF0E6" stroke-width="2" opacity="0"/><polyline id="spl-ll" stroke-width="5.5" points="0,0 0,0 0,0"/><polyline id="spl-lr" stroke-width="5.5" points="0,0 0,0 0,0"/><polyline id="spl-torso" stroke-width="6" points="0,0 0,0"/><polyline id="spl-sh" stroke-width="6" points="0,0 0,0"/><polyline id="spl-al" stroke="#fff" stroke-width="5" points="0,0 0,0 0,0"/><polyline id="spl-ar" stroke="#fff" stroke-width="5" points="0,0 0,0 0,0"/><circle id="spl-head" r="8.5" fill="#fff" stroke="#00A19B" stroke-width="2" cx="0" cy="0"/></svg><div class="wm" aria-label="Repmaster"><span class="r" style="--i:0">R</span><span class="r" style="--i:1">e</span><span class="r" style="--i:2">p</span><span class="m" style="--i:3">m</span><span class="m" style="--i:4">a</span><span class="m" style="--i:5">s</span><span class="m" style="--i:6">t</span><span class="m" style="--i:7">e</span><span class="m" style="--i:8">r</span></div><div class="ul"></div><h1 class="tx" id="spl-h"></h1><small>Tippen zum Überspringen</small></div>
@@ -2915,6 +2923,19 @@ function startScreen(wt,list,fk){
   if(nh) h+='<p class="st-note">'+nh+(nh===1?' Hinweis wartet':' Hinweise warten')+' im Training auf dich.</p>';
   return h;
 }
+/* during a sick/rest pause: a calm screen instead of the training list */
+function pauseScreen(ap){
+  var F=flameNow(), goal=cfg.settings.goal||3, sw=streakWeeks(goal);
+  var h='<section class="start pausestart" aria-label="Pause">'+
+    '<p class="st-k">Pause</p>'+
+    '<div class="st-mid"><div class="st-orb" aria-hidden="true"></div><span class="st-t">Erholen bis</span><b class="st-b ps-d">'+esc(shortDate(parseYmd(ap.to)))+'</b>'+
+    '<span class="st-m">Gute Besserung. Deine Serie bleibt erhalten.</span></div>'+
+    '<button class="st-go" data-act="pauseend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pause beenden</button>'+
+    '</section>';
+  if(sw>0||F.l>0) h+='<p class="st-row"><button class="flm" data-act="tab" data-v="stats" aria-label="Flamme ansehen">'+flameSvg(sw,24,F.l,F.rings)+'</button><span><b>'+sw+'</b>'+(sw===1?' Woche':' Wochen')+' in Serie</span></p>';
+  h+='<p class="st-note ps-note">Wieder fit? Einfach „Pause beenden“, dann geht es normal weiter.</p>';
+  return h;
+}
 function viewToday(){
   var wt=weekType();
   var list=todayIds().map(getEx).filter(Boolean);
@@ -2936,6 +2957,7 @@ function viewToday(){
     return h;
   }
   if(summaryOpen&&days[fk]&&(days[fk].sets||[]).length) h+=summaryCard(fk);
+  var apS=activePause(); if(apS&&!(days[fk]&&(days[fk].sets||[]).length)&&!editToday&&!T&&!tourPreview) return h+pauseScreen(apS);
   if(cfg.mode==='free'&&!list.length&&!(days[fk]&&(days[fk].sets||[]).length)&&!editToday&&!activePause()&&!T&&!tourPreview) return h+freeStart(fk);
   if(list.length&&!(days[fk]&&(days[fk].sets||[]).length)&&cfg.startedDay!==fk&&!editToday&&!activePause()&&!T&&!tourPreview) return h+startScreen(wt,list,fk);
   if(!autoOpened){
@@ -3277,7 +3299,7 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='13.12.2026 (Version 43.4)';
+var APPVER='14.12.2026 (Version 43.5)';
 var APPNUM=43;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
