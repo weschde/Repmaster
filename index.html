@@ -1726,7 +1726,7 @@ function gapBefore(k){var pr=dayKeys().filter(function(x){return x<k});if(!pr.le
 function returnDay(k){return gapBefore(k)>=10}
 function lightDay(k){var d=days[k];if(d&&d.light===false&&!inDeload(k))return false;return inDeload(k)||!!(d&&d.light)||returnDay(k)}
 function activePause(){var t=todayKey();return (cfg.pauses||[]).filter(function(x){return t>=x.from&&t<=x.to})[0]||null}
-function pausedWeek(mk){var m=parseYmd(mk),n=0,i;for(i=0;i<7;i++){var d=new Date(m);d.setDate(d.getDate()+i);var k=ymd(d);if((cfg.pauses||[]).some(function(x){return k>=x.from&&k<=x.to}))n++}return n>=3}
+function pausedWeek(mk){var m=parseYmd(mk),n=0,i;for(i=0;i<7;i++){var d=new Date(m);d.setDate(d.getDate()+i);var k=ymd(d);if((cfg.pauses||[]).some(function(x){return k>=x.from&&k<=x.to}))return true}return false}
 function dlN(n){return lightDay(todayKey())?Math.max(1,Math.round(n*0.6)):n}
 function lastChange(e){var u=e.up||[],d=u.length?u[u.length-1].d:'';if(e.stageSince&&e.stageSince>d)d=e.stageSince;return d}
 function round25(x){return Math.max(0,Math.round(x/2.5)*2.5)}
@@ -2105,18 +2105,23 @@ function streakInfo(goal){
     break;
   }
   var stock=Math.min(JMAX,Math.floor(n/JEVERY)), prog=n%JEVERY;
+  /* start joker (V44, from cfg.sjFrom on): every new streak starts with one joker; a streak already running then gets one too */
+  var sj=cfg.sjFrom||cur, sjOn=false;
+  function sjCheck(wk){if(!sjOn&&wk>=sj){sjOn=true;if(n>0&&stock<1)stock=1}}
+  function sjNew(wk){if(n===1&&wk>=sj&&stock<1)stock=1}
   /* phase 2: from the rule change on, forwards with earned jokers */
   var w=parseYmd(end);
   while(ymd(w)<cur){
-    var wk=ymd(w);
-    if((counts[wk]||0)>=goal){n++;prog++;if(prog>=JEVERY){prog=0;if(stock<JMAX)stock++}}
+    var wk=ymd(w); sjCheck(wk);
+    if((counts[wk]||0)>=goal){n++;prog++;if(prog>=JEVERY){prog=0;if(stock<JMAX)stock++}sjNew(wk)}
     else if(pausedWeek(wk)){}
     else if(stock>0&&n>0){stock--;jok.push(wk)}
     else {n=0;prog=0}
     w.setDate(w.getDate()+7);
   }
   /* the running week never breaks the streak, it only adds once the goal is reached */
-  if((counts[cur]||0)>=goal){n++;prog++;if(prog>=JEVERY){prog=0;if(stock<JMAX)stock++}}
+  sjCheck(cur);
+  if((counts[cur]||0)>=goal){n++;prog++;if(prog>=JEVERY){prog=0;if(stock<JMAX)stock++}sjNew(cur)}
   return {n:n,jokers:jok,stock:stock,prog:prog};
 }
 function jokerChip(goal){var S=streakInfo(goal);return S.stock>0?'<span class="jchip" title="Ein Joker rettet automatisch eine verpasste Woche">'+JOKSVG+S.stock+' Joker</span>':''}
@@ -2306,7 +2311,7 @@ function viewStats(){
     (lvl>0||streak>0?'<div class="flbar" role="img" aria-label="Noch '+fn.n+' Wochen bis zur nächsten Flammenstufe"><i style="width:'+pct+'%"></i></div><p class="flcap">'+(fn.ring?'Goldener Ring':'Nächste Flamme')+' in '+fn.n+' Wo.</p>':
       '<p class="flcap">'+goal+' Trainings diese Woche zünden sie</p>')+
     (function(){var SI=streakInfo(goal);return '<div class="flchips"><span class="wkchip'+(thisN>=goal?' ok':'')+'">Woche '+thisN+'/'+goal+'</span>'+(SI.stock?'<span class="jchip">'+JOKSVG+SI.stock+' Joker</span>':'')+'</div>'})()+weekDots(goal)+
-    '</div><details class="flinfo"><summary aria-label="So zählt die Serie">i</summary>'+(function(){var SI=streakInfo(goal),J=SI.jokers;return '<p><b>Joker:</b> '+(SI.stock?SI.stock+' bereit'+(SI.stock>=JMAX?' (Vorrat voll)':', der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen')):'der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen'))+(J.length?'. Eingesetzt in KW '+J.map(function(k){return isoWeek(parseYmd(k))}).join(', '):'')+'.</p>'})()+'<p class="wleg"><span class="wdt hit"><i></i></span> Ziel erreicht <span class="wdt part"><i></i></span> trainiert <span class="wdt jok"><i></i></span> Joker <span class="wdt pau"><i></i></span> Pause</p>'+(bestStreak(goal)>1?'<p>Längste Serie bisher: <b>'+bestStreak(goal)+' Wochen</b>.</p>':'')+'<p>Eine Woche zählt ab '+goal+' Trainings. Alle 4 Zielwochen gibt es einen Joker (höchstens 2), er rettet automatisch eine verpasste Woche. Krank-Pausen zählen nicht. Die Flamme wächst nach 1, 2, 4, 6, 8, 12, 16 und 26 Wochen, danach alle 26 Wochen ein goldener Ring. Ohne Joker beginnt die Serie neu, die Flamme fällt aber nur zwei Stufen.</p></details></section>';
+    '</div><details class="flinfo"><summary aria-label="So zählt die Serie">i</summary>'+(function(){var SI=streakInfo(goal),J=SI.jokers;return '<p><b>Joker:</b> '+(!SI.stock&&!SI.n?'Deine nächste Serie startet mit einem':SI.stock?SI.stock+' bereit'+(SI.stock>=JMAX?' (Vorrat voll)':', der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen')):'der nächste nach '+(JEVERY-SI.prog)+(JEVERY-SI.prog===1?' Zielwoche':' Zielwochen'))+(J.length?'. Eingesetzt in KW '+J.map(function(k){return isoWeek(parseYmd(k))}).join(', '):'')+'.</p>'})()+'<p class="wleg"><span class="wdt hit"><i></i></span> Ziel erreicht <span class="wdt part"><i></i></span> trainiert <span class="wdt jok"><i></i></span> Joker <span class="wdt pau"><i></i></span> Pause</p>'+(bestStreak(goal)>1?'<p>Längste Serie bisher: <b>'+bestStreak(goal)+' Wochen</b>.</p>':'')+'<p>Eine Woche zählt ab '+goal+' Trainings. Jede Serie startet mit einem Joker, danach gibt es alle 4 Zielwochen einen weiteren (höchstens 2). Ein Joker rettet automatisch eine verpasste Woche. Krank-Pausen zählen nicht. Die Flamme wächst nach 1, 2, 4, 6, 8, 12, 16 und 26 Wochen, danach alle 26 Wochen ein goldener Ring. Ohne Joker beginnt die Serie neu, die Flamme fällt aber nur zwei Stufen.</p></details></section>';
   if(statTab==='over') return h+balanceBlock();
   h=h0;
   if(!statEx||!getEx(statEx)){
@@ -3299,10 +3304,12 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='14.12.2026 (Version 43.5)';
-var APPNUM=43;
+var APPVER='14.12.2026 (Version 44)';
+var APPNUM=44;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
+  44:['Startjoker: Jede Serie beginnt ab jetzt mit einem Joker. Eine verpasste Woche gleich am Anfang kostet dich also nicht mehr die Flamme. Danach gibt es wie bisher alle 4 Zielwochen einen weiteren, höchstens 2 auf Vorrat.',
+      'Krank-Pause: Jede Woche, in der ein Pausentag liegt, zählt neutral und bricht die Serie nicht. Bist du nach 2 Tagen wieder fit, beendest du die Pause einfach. Schaffst du dein Wochenziel trotzdem, zählt die Woche normal mit.'],
   43:['Training über Mitternacht bleibt ein Training und zählt nicht mehr doppelt.',
       'Stufe „Mit Gewicht“ (z. B. Kniebeugen, Pistols, Ausfallschritte): Die App steigert jetzt das Gewicht in 2,5-kg-Schritten.',
       'Zeitbudget 30 Minuten jetzt auch in den Einstellungen wählbar.',
@@ -3340,7 +3347,7 @@ function logicHtml(){
    sec('Erholung',[
      '<b>Leichte Woche:</b> 7 Tage etwa 40 % weniger Sätze, keine Steigerung. Vorschlag bei Stillstand in 2 Übungen, wiederholten Beschwerden oder nach 8 Wochen ohne leichte Woche.',
      '<b>Nicht so fit:</b> nur heute weniger Sätze. <b>Wiedereinstieg:</b> Nach 10 oder mehr Tagen Pause ist das erste Training automatisch leichter.',
-     '<b>Krank:</b> 7 Tage Pause, die Flamme bleibt erhalten.'
+     '<b>Krank:</b> 7 Tage Pause. Jede Woche mit einem Pausentag zählt neutral, die Flamme bleibt erhalten. Früher wieder fit? Einfach die Pause beenden.'
    ])+
    sec('Plan',[
      '<b>Block-Auswertung</b> alle '+cyc+' Wochen: Austausch bei Stillstand oder Beschwerden, Lücken für deine Ziele, nächste Schritte. Jeder Vorschlag braucht deine Zustimmung, Kernübungen werden nie ausgetauscht.',
@@ -3352,7 +3359,7 @@ function logicHtml(){
      'Abgelehnte Vorschläge kommen nicht wieder. Deine typische Trainingsdauer und Beschwerden pro Übung fließen in die Auswertung ein.'
    ])+
    sec('Flamme',[
-     'Eine Woche zählt, wenn du '+g+' Trainings schaffst. Alle 4 Zielwochen gibt es einen Joker (höchstens 2 auf Vorrat). Er rettet automatisch eine verpasste Woche, Krank-Pausen zählen nicht.',
+     'Eine Woche zählt, wenn du '+g+' Trainings schaffst. Jede Serie startet mit einem Joker, danach gibt es alle 4 Zielwochen einen weiteren (höchstens 2 auf Vorrat). Er rettet automatisch eine verpasste Woche, Krank-Pausen zählen nicht.',
      'Die Flamme wächst nach 1, 2, 4, 6, 8, 12, 16 und 26 Wochen: größer, heller, mehr Funken, ab 8 Wochen mit Aura, ab 16 mit Blitzen, ab 26 in Gold. Danach alle 26 Wochen ein goldener Ring. Eine verpasste Woche ohne Joker setzt die Wochenzahl zurück, die Flamme fällt aber nur zwei Stufen pro verpasster Woche.'
    ])+
    '<p class="note">Die Schwellen sind Faustregeln aus der Trainingspraxis, keine exakten Studienwerte. Leiter-Obergrenze, Bereiche und Stufen kannst du pro Übung ändern.</p></div>';
@@ -4984,7 +4991,7 @@ document.addEventListener('change',function(ev){
 });
 
 render(); renderDock();
-initStore().catch(function(){}).then(function(){loading=false;autoOpened=false;if(!cfg.seenVer){cfg.seenVer=cfg.onboarded?39:APPNUM;saveCfg()}askPersist();if(cfg.exercises&&cfg.exercises.filter(cleanUps).length)saveCfg();if(!cfg.jokerFrom){var jm=monday(new Date());jm.setDate(jm.getDate()+7);cfg.jokerFrom=ymd(jm);if(cfg.jokerSeen==null)cfg.jokerSeen=streakInfo(cfg.settings.goal||3).stock;saveCfg()}if(!cfg.onboarded){if(dayKeys().length){cfg.onboarded=true;saveCfg()}else{ob=obNew(false);obStep=0}}autoApply();if(cfg.flameSeen==null&&dayKeys().length){var F0=flameNow();cfg.flameSeen=F0.l;saveCfg()}render()});
+initStore().catch(function(){}).then(function(){loading=false;autoOpened=false;if(!cfg.seenVer){cfg.seenVer=cfg.onboarded?39:APPNUM;saveCfg()}askPersist();if(cfg.exercises&&cfg.exercises.filter(cleanUps).length)saveCfg();if(!cfg.sjFrom){cfg.sjFrom=ymd(monday(new Date()));saveCfg()}if(!cfg.jokerFrom){var jm=monday(new Date());jm.setDate(jm.getDate()+7);cfg.jokerFrom=ymd(jm);if(cfg.jokerSeen==null)cfg.jokerSeen=streakInfo(cfg.settings.goal||3).stock;saveCfg()}if(!cfg.onboarded){if(dayKeys().length){cfg.onboarded=true;saveCfg()}else{ob=obNew(false);obStep=0}}autoApply();if(cfg.flameSeen==null&&dayKeys().length){var F0=flameNow();cfg.flameSeen=F0.l;saveCfg()}render()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&autoApply()){render()}});
 (function(){
   var view=$('#view');
