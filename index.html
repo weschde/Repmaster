@@ -919,6 +919,14 @@ body.obmode .nav{display:none}
 .pausestart{background:linear-gradient(160deg,#35524F 0%,#1E3836 100%)}
 .pausestart .st-orb{background:radial-gradient(circle at 50% 40%,rgba(143,170,166,.35),rgba(143,170,166,0) 70%);animation-duration:6s}
 .pausestart .ps-d{font-size:44px}
+.pausestart .ps-link{margin-top:10px;background:none;border:0;color:rgba(255,255,255,.75);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px 12px;cursor:pointer}
+.pausestart .ps-adj{margin-top:14px;width:100%;max-width:300px;display:flex;flex-direction:column;gap:10px;color:#fff}
+.pausestart .ps-adj label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:rgba(255,255,255,.85)}
+.pausestart .ps-adj input{color-scheme:dark;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:10px;color:#fff;font:inherit;font-size:15px;padding:7px 10px}
+.pausestart .ps-adj p{margin:0;font-size:12px;color:rgba(255,255,255,.6);text-align:center}
+.pausestart .ps-adjb{display:flex;justify-content:center;gap:10px;align-items:center}
+.pausestart .ps-adjb .ps-link{margin:0}
+.pausestart .ps-save{background:#fff;color:#1E3836;border:0;border-radius:999px;font:inherit;font-weight:600;font-size:14px;padding:9px 18px;cursor:pointer}
 .pausestart .st-m{max-width:30ch;text-align:center;line-height:1.4}
 .pausestart .st-go svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ps-note{max-width:40ch;margin-left:auto;margin-right:auto;text-align:center}
@@ -976,6 +984,7 @@ function baseCfg(){
 var cfg=defaultCfg(), days={}, mode='local', appRef=null, saveErr=false;
 var setOpen={}, prevTab='today', histOpen={}, pendingScroll=null, painAsk=null, infoId=null, tab='today', openId=null, editId=null, confirmDel=null, draft={}, autoOpened=false, statRange=12, statTab='over', statEx=null, goalsOpen=null, testOpen=null, moreId=null, hintsOpen=false, grpOpen={}, formGrp=null, summaryOpen=false, editToday=false, impPending=null, impMsg='', deferredInstall=null, testDraft={}, testRes={};
 var todayHints={};
+var pzEdit=false;
 var T=null, tickId=null, wake=null, ac=null, holdPend=null;
 
 function adopt(c){
@@ -2880,7 +2889,7 @@ function newsPop(){
   var old=document.getElementById('newspop');
   var seen=cfg.seenVer||0;
   if(seen>=APPNUM||!cfg.onboarded||obStep!=null||tourI!=null){if(old)old.parentNode.removeChild(old);return}
-  var vs=[]; for(var v=APPNUM;v>seen&&v>APPNUM-4;v--) if(NEWS[v]) vs.push(v);
+  var vs=[]; for(var v=APPNUM;v>seen&&v>APPNUM-8;v--) if(NEWS[v]) vs.push(v);
   if(!vs.length){cfg.seenVer=APPNUM;saveCfg();return}
   var h;
   if(newsStep===0){
@@ -2936,6 +2945,12 @@ function pauseScreen(ap){
     '<div class="st-mid"><div class="st-orb" aria-hidden="true"></div><span class="st-t">Erholen bis</span><b class="st-b ps-d">'+esc(shortDate(parseYmd(ap.to)))+'</b>'+
     '<span class="st-m">Gute Besserung. Deine Serie bleibt erhalten.</span></div>'+
     '<button class="st-go" data-act="pauseend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pause beenden</button>'+
+    (pzEdit?(function(){var tk=todayKey(),mn=parseYmd(tk);mn.setDate(mn.getDate()-7);var mnk=ymd(mn)<ap.from?ymd(mn):ap.from,mx=parseYmd(ap.from);mx.setDate(mx.getDate()+364);
+      return '<div class="ps-adj"><label>Krank seit<input type="date" id="pzf" value="'+ap.from+'" min="'+mnk+'" max="'+tk+'"></label>'+
+      '<label>Erholen bis<input type="date" id="pzt" value="'+ap.to+'" min="'+tk+'" max="'+ymd(mx)+'"></label>'+
+      '<p>Der Beginn geht bis zu 7 Tage zurück.</p>'+
+      '<div class="ps-adjb"><button class="ps-link" data-act="pauseadj">Abbrechen</button><button class="ps-save" data-act="pausesave">Speichern</button></div></div>'})()
+     :'<button class="ps-link" data-act="pauseadj">Krankheitszeitraum anpassen</button>')+
     '</section>';
   if(sw>0||F.l>0) h+='<p class="st-row"><button class="flm" data-act="tab" data-v="stats" aria-label="Flamme ansehen">'+flameSvg(sw,24,F.l,F.rings)+'</button><span><b>'+sw+'</b>'+(sw===1?' Woche':' Wochen')+' in Serie</span></p>';
   h+='<p class="st-note ps-note">Wieder fit? Einfach „Pause beenden“, dann geht es normal weiter.</p>';
@@ -3304,10 +3319,11 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='14.12.2026 (Version 44)';
-var APPNUM=44;
+var APPVER='14.12.2026 (Version 45)';
+var APPNUM=45;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
+  45:['Krankheitszeitraum anpassen: Auf dem Pausen-Bildschirm kannst du Beginn und Ende der Pause ändern. Vergessen, dich krank zu melden? Den Beginn kannst du bis zu 7 Tage zurücklegen. Eine Pause dauert so lange, wie du krank bist.'],
   44:['Startjoker: Jede Serie beginnt ab jetzt mit einem Joker. Eine verpasste Woche gleich am Anfang kostet dich also nicht mehr die Flamme. Danach gibt es wie bisher alle 4 Zielwochen einen weiteren, höchstens 2 auf Vorrat.',
       'Krank-Pause: Jede Woche, in der ein Pausentag liegt, zählt neutral und bricht die Serie nicht. Bist du nach 2 Tagen wieder fit, beendest du die Pause einfach. Schaffst du dein Wochenziel trotzdem, zählt die Woche normal mit.'],
   43:['Training über Mitternacht bleibt ein Training und zählt nicht mehr doppelt.',
@@ -4222,8 +4238,17 @@ document.addEventListener('click',function(ev){
     case 'pausego':
       var pg=todayKey(), pt=parseYmd(pg); pt.setDate(pt.getDate()+6);
       cfg.pauses=(cfg.pauses||[]).concat([{from:pg,to:ymd(pt)}]); cfg.lastDeload=pg; editToday=false; saveCfg(); window.scrollTo(0,0);  break;
+    case 'pauseadj': pzEdit=!pzEdit; break;
+    case 'pausesave':
+      var py=activePause(), fI=document.getElementById('pzf'), tI=document.getElementById('pzt');
+      if(py&&fI&&tI){var tk0=todayKey(), lo=parseYmd(tk0); lo.setDate(lo.getDate()-7); var lok=ymd(lo)<py.from?ymd(lo):py.from;
+        var nf=fI.value||py.from, nt=tI.value||py.to;
+        if(!/^\d{4}-\d\d-\d\d$/.test(nf)||!/^\d{4}-\d\d-\d\d$/.test(nt)){showToast('Bitte gültige Daten wählen');break}
+        if(nf<lok)nf=lok; if(nf>tk0)nf=tk0; var hi=parseYmd(nf); hi.setDate(hi.getDate()+364);
+        if(nt<tk0)nt=tk0; if(nt>ymd(hi))nt=ymd(hi);
+        py.from=nf; py.to=nt; pzEdit=false; saveCfg(); showToast('Pause angepasst')} break;
     case 'pauseend':
-      var pz=activePause(); if(pz){var pe=new Date(parseYmd(todayKey()));pe.setDate(pe.getDate()-1);pz.to=ymd(pe);if(pz.to<pz.from)cfg.pauses=cfg.pauses.filter(function(x){return x!==pz});saveCfg();showToast('Pause beendet')} break;
+      var pz=activePause(); if(pz){var pe=new Date(parseYmd(todayKey()));pe.setDate(pe.getDate()-1);pz.to=ymd(pe);if(pz.to<pz.from)cfg.pauses=cfg.pauses.filter(function(x){return x!==pz});saveCfg();pzEdit=false;showToast('Pause beendet')} break;
     case 'deloadgo':
       var dg=todayKey(), dt=parseYmd(dg); dt.setDate(dt.getDate()+6);
       cfg.deload={from:dg,to:ymd(dt)}; cfg.lastDeload=dg; saveCfg(); window.scrollTo(0,0);  break;
