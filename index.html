@@ -755,6 +755,8 @@ body.obmode .nav{display:none}
 .stages button{display:flex;align-items:center;gap:8px}
 .exfig{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:6px 10px;border-radius:14px;background:var(--accent-soft)}
 .exfig span{font:600 14px var(--f-head);color:var(--accent-deep)}
+.fbrow.rir{flex-wrap:wrap;gap:6px}.fbrow.rir>span{flex:1 1 100%}.fbrow.rir small{opacity:.7}
+.dock .fbrow.rir{margin:6px 0;padding:0;border:0;background:none;color:inherit}.dock .fbrow.rir>span{color:inherit;font-weight:600}.dock .fbrow.rir .seg{width:100%}.dock .fbrow.rir .seg button{flex:1;min-height:40px}
 .bridge{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 12px 12px 0;padding:8px 12px;margin:0 0 10px;font-size:14px;line-height:1.45}
 .bridge .bnext{margin-top:4px}.bridge .brow{margin-top:4px}.bridge .linkbtn{font-size:13px}
 /* ---- roadmap ---- */
@@ -993,6 +995,7 @@ function adopt(c){
   if(c.ver===3){
     cfg=Object.assign(d,c);
     cfg.settings=Object.assign(defaultCfg().settings,c.settings||{});
+    if(!cfg.mig53){(cfg.exercises||[]).forEach(function(e){if(e.type==='time'&&e.bridge&&e.level===e.bridge.from&&e.bridge.T>(e.target||0)){stageTargets(e,e.bridge.T);delete e.bridge}});cfg.mig53=true}
     if(!cfg.mig52){(cfg.exercises||[]).forEach(function(e){if(/front lever|back lever|planche/i.test(e.name||'')&&(e.rest||90)<150)e.rest=150});cfg.mig52=true}
     if(!cfg.mig51){(cfg.exercises||[]).forEach(function(e){if((e.id==='bss'||e.id==='pis')&&(e.rest||90)===90)e.rest=120});cfg.mig51=true}
     return;
@@ -1444,7 +1447,7 @@ function renderDock(){
   }else{
     d.className='dock rest hasring'+(T.horned?' done':'');
     d.innerHTML='<div class="dock-in"><div class="d-top"><span>'+(T.block?(T.horned?'Zeit um · besten Hold eintragen':'Freies Üben'):(T.horned?'Weiter geht’s':'Pause'))+'</span><span id="d-sub"></span></div><div class="d-next">'+esc(T.block?'Abdrücken, kurz halten, locker wieder runter':nextName(T.id))+'</div>'+
-      '<div class="d-main">'+'<div class="d-ring zero" id="d-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="tb"/><circle cx="50" cy="50" r="44" class="tf" id="d-tf" style="stroke-dasharray:276.5;stroke-dashoffset:276.5"/><g class="tt" id="d-tt"><circle cx="94" cy="50" r="5"/></g></svg><div class="d-time" id="d-time">'+'0:00</div></div><div class="d-btns">'+
+      (T.block?'':rirRow(e))+'<div class="d-main">'+'<div class="d-ring zero" id="d-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="tb"/><circle cx="50" cy="50" r="44" class="tf" id="d-tf" style="stroke-dasharray:276.5;stroke-dashoffset:276.5"/><g class="tt" id="d-tt"><circle cx="94" cy="50" r="5"/></g></svg><div class="d-time" id="d-time">'+'0:00</div></div><div class="d-btns">'+
       '<button class="btn" data-act="restadd" data-d="-15" aria-label="15 Sekunden weniger">−15</button>'+
       '<button class="btn" data-act="restadd" data-d="15" aria-label="15 Sekunden mehr">+15</button>'+
       '<button class="btn go" data-act="cancel">Weiter</button></div></div><div class="dbar"><i id="d-bar"></i></div></div>';
@@ -1458,6 +1461,77 @@ function blkDraft(e){if(!blk[e.id]){var lm=null,ks=dayKeys();for(var i=ks.length
 /* weight progression: exercises marked weighted, or any reps exercise whose current stage is a weight stage ("Mit Gewicht") */
 function weightedNow(e){return !!e.weighted||(e.type==='reps'&&/gewicht/i.test(e.ladder[e.level]||'')&&!/k(ö|oe)rpergewicht/i.test(e.ladder[e.level]||''))}
 function sidesOn(e){return !!e.per&&e.type==='reps'&&e.sides!==false}
+/* RIR: how many clean reps would still have been possible (reps exercises only, optional) */
+function rirRow(e){
+  if(!e||e.type!=='reps') return '';
+  var ss=setsOn(todayKey(),e.id); if(!ss.length) return '';
+  var l=ss[ss.length-1];
+  return '<div class="fbrow rir"><span>Wie viele saubere wären noch gegangen? <small>Satz '+ss.length+' · '+esc(fmtSet(l))+'</small></span><div class="seg" role="group" aria-label="Wiederholungen in Reserve, '+esc(e.name)+'">'+
+    [0,1,2,3].map(function(n){return '<button aria-pressed="'+(l.rir===n)+'" data-act="rir" data-id="'+e.id+'" data-v="'+n+'">'+(n===3?'3+':n)+'</button>'}).join('')+'</div></div>';
+}
+function rirHint(e){
+  var k=todayKey(); if(lightDay(k)) return '';
+  var t='So viele saubere Wiederholungen, bis noch 1–2 gehen. Dass es von Satz zu Satz weniger werden, ist normal.';
+  var ses=sessionsOf(e.id).filter(function(x){return x<k&&!lightDay(x)}), pk=ses[ses.length-1];
+  var r=pk?setsOn(pk,e.id).filter(function(x){return x.s===(e.ladder[e.level]||'')&&x.rir!=null}).map(function(x){return x.rir}):[];
+  if(r.length>1&&r.every(function(x){return x>=3})) t='<b>Letztes Mal war noch Luft (3+):</b> Mach heute mehr Wiederholungen, bis noch 1–2 gehen.';
+  else if(r.length>1&&r.every(function(x){return x===0})) t='<b>Letztes Mal jeder Satz am Limit:</b> Lass heute 1 saubere Wiederholung drin.';
+  return '<p class="note" style="margin:0 0 8px">'+t+'</p>';
+}
+/* build block (hypertrophy): offered when a ladder has no new best for 3 weeks. For 5 weeks the exercise runs as 3 x 6-12, then the ladder comes back unchanged. */
+var BLKF=['type','ladder','level','sets','rmin','rmax','rlow','weighted','wt','rest','note','stageSince','bridge','stageT'];
+function dayNum(k){return Math.round(parseYmd(k)/864e5)}
+function pausedDays(a,b){var n=0;(cfg.pauses||[]).forEach(function(p){var f=Math.max(dayNum(a),dayNum(p.from)),t=Math.min(dayNum(b),dayNum(p.to));if(t>=f)n+=t-f+1});return n}
+function blkDue(e){
+  if(e.type!=='ladder'||e.hblk) return false;
+  var t=todayKey();
+  if(e.blkNo&&dayNum(t)-dayNum(e.blkNo)<42) return false;
+  if(e.blkEnd&&dayNum(t)-dayNum(e.blkEnd)<42) return false;
+  if(setsOn(t,e.id).length||lightDay(t)) return false;
+  /* stagnation = no new best (weight, then peak, then complete series) for 3 weeks, so step-backs and climbing again do not count as progress */
+  var best=null, since=null, n=0;
+  sessionsOf(e.id).forEach(function(k){
+    if(k>=t||lightDay(k)||(e.blkEnd&&k<=e.blkEnd)) return;
+    var d=ladderDay(e,k); if(d.p==null) return;
+    var sc=d.w*10000+d.p*100+Math.min(d.done,9);
+    if(best==null||(d.ok&&sc>best)){best=d.ok?sc:0;since=k;n=0}else n++;
+  });
+  if(since==null||n<4||dayNum(t)-dayNum(since)-pausedDays(since,t)<21) return false;
+  var ses=sessionsOf(e.id).filter(function(x){return x<t}), last=ses[ses.length-1];
+  if(dayNum(t)-dayNum(last)>14) return false;
+  return !(days[last].pain&&(days[last].pain[e.id]||[]).length);
+}
+function startBlk(e){
+  var t=todayKey(), save={};
+  BLKF.forEach(function(f){if(e[f]!==undefined) save[f]=JSON.parse(JSON.stringify(e[f]))});
+  var ses=sessionsOf(e.id), w=e.weight||0;
+  e.hblk={from:t,save:save};
+  e.ladder=[(e.ladder[e.level]||e.name)+' · Aufbau']; e.level=0; e.type='reps'; e.sets=3; e.rmin=6; e.rmax=12; e.weighted=true; e.wt=w;
+  e.rest=Math.max(e.rest||0,150); e.note='Aufbaublock: 3 Sätze × 6–12. So viele saubere Wiederholungen, bis noch 1–2 gehen.'; e.stageSince=t;
+  delete e.rlow; delete e.bridge; delete e.stageT; delete draft[e.id];
+  e.evalDay=ses.length?ses[ses.length-1]:t;
+  (e.up=e.up||[]).push({d:t,s:'Aufbaublock'});
+  saveCfg();
+}
+function endBlk(e){
+  var t=todayKey(), h=e.hblk; if(!h) return;
+  BLKF.forEach(function(f){if(h.save[f]!==undefined) e[f]=h.save[f]; else delete e[f]});
+  delete e.hblk; delete draft[e.id];
+  var ses=sessionsOf(e.id); e.evalDay=ses.length?ses[ses.length-1]:t; e.blkEnd=t;
+  (e.up=e.up||[]).push({d:t,s:'Zurück zur Leiter'});
+  saveCfg();
+}
+function blkLast(e){var h=e.hblk, a=parseYmd(h.from); a.setDate(a.getDate()+34); var end=ymd(a), extra=pausedDays(h.from,end); a.setDate(a.getDate()+extra); return ymd(a)}
+function blkCheck(){var t=todayKey();(cfg.exercises||[]).forEach(function(e){if(e.hblk&&t>blkLast(e)&&!setsOn(t,e.id).length){var n=e.name;endBlk(e);setTimeout(function(){showToast(n+': Aufbaublock geschafft, zurück zur Leiter. Mach einen Krafttest.','goal')},1500)}})}
+function blkBox(e){
+  if(e.hblk){
+    var wk=Math.min(5,Math.floor((dayNum(todayKey())-dayNum(e.hblk.from)-pausedDays(e.hblk.from,todayKey()))/7)+1);
+    return '<div class="bridge"><b>Aufbaublock · Woche '+wk+' von 5</b><br>3 Sätze × 6–12, bis noch 1–2 saubere gehen. Danach kommt deine Leiter zurück.<div class="brow"><button class="linkbtn" data-act="blkend" data-id="'+e.id+'">Block vorzeitig beenden</button></div></div>';
+  }
+  if(!blkDue(e)) return '';
+  return '<div class="bridge"><b>Vorschlag: Aufbaublock</b><br>Seit mindestens 3 Wochen keine neue Bestleistung in dieser Leiter. Ein neuer Reiz kann helfen: 5 Wochen lang 3 Sätze × 6–12 statt Leiter, bis noch 1–2 saubere gehen. Danach kommt deine Leiter unverändert zurück.'+
+    '<div class="brow" style="display:flex;gap:8px;margin-top:8px"><button class="btn small primary" data-act="blkyes" data-id="'+e.id+'">Block starten</button><button class="btn small" data-act="blkno" data-id="'+e.id+'">Nicht jetzt</button></div></div>';
+}
 function draftFor(e){
   if(!draft[e.id]){
     var l=lastSet(e.id);
@@ -1661,6 +1735,7 @@ function panel(e){
   }else{
     var d=draftFor(e);
     var sdO=sidesOn(e);
+    h+=rirHint(e);
     if(sdO) h+='<div class="row"><span>Links</span><div class="stepper"><button data-act="adj" data-f="repsL" data-id="'+e.id+'" data-d="-1" aria-label="Links eine weniger">−</button>'+
        '<output>'+d.repsL+'</output><button data-act="adj" data-f="repsL" data-id="'+e.id+'" data-d="1" aria-label="Links eine mehr">+</button></div></div>';
     h+='<div class="row"><span>'+(sdO?'Rechts':esc(e.lab||'Wiederholungen'))+'</span><div class="stepper"><button data-act="adj" data-f="reps" data-id="'+e.id+'" data-d="-1" aria-label="Eine weniger">−</button>'+
@@ -1669,6 +1744,7 @@ function panel(e){
        '<output>'+(d.w>0?d.w+' kg':'ohne')+'</output><button data-act="adj" data-f="w" data-id="'+e.id+'" data-d="2.5" aria-label="Mehr Gewicht">+</button></div></div>';
     h+='<button class="btn primary big" data-act="log" data-id="'+e.id+'">Satz fertig: '+(sdO?'L '+d.repsL+' · R '+d.reps:d.reps+'×')+(d.w>0?' +'+d.w+' kg':'')+' · Pause '+mmss(restSecs(e))+'</button>';
     if(sdO&&d.repsL!==d.reps) h+='<p class="note" style="margin:6px 0 0">Für die Steigerung zählt das schwächere Bein ('+Math.min(d.reps,d.repsL)+'). Tipp: mit dem schwächeren Bein beginnen.</p>';
+    h+=rirRow(e);
   }
   m+='<div><span class="note">Beschwerden heute</span><div class="seg wrapseg" role="group" aria-label="Beschwerden heute">'+JOINTS.map(function(j){var on=((days[todayKey()]&&days[todayKey()].pain&&days[todayKey()].pain[e.id])||[]).indexOf(j)>=0;return '<button aria-pressed="'+on+'" data-act="pain" data-id="'+e.id+'" data-v="'+j+'">'+j+'</button>'}).join('')+'</div></div>';
   if(e.per&&e.type==='reps') m+='<div class="row"><span>Beine einzeln zählen</span><div class="seg" role="group" aria-label="Beine einzeln zählen"><button aria-pressed="'+sidesOn(e)+'" data-act="sides" data-id="'+e.id+'" data-v="1">Ja</button><button aria-pressed="'+!sidesOn(e)+'" data-act="sides" data-id="'+e.id+'" data-v="0">Nein</button></div></div>';
@@ -1729,6 +1805,7 @@ var STAGE_T={'Brust zur Wand':[20,45],'Rücken zur Wand (Fersen lösen)':[15,30]
   'Tuck':[8,15],'One-Leg Tuck':[6,12],'One-Leg':[6,12],'Advanced Tuck':[6,12],'Straddle':[3,8],'Full':[2,6],
   'Hollow Body':[30,45],'Arme über Kopf':[20,40]};
 function stageRange(e,i){var r=(e.stageT&&e.stageT[i])||STAGE_T[e.ladder[i]];return r?r.slice():[e.tmin||e.target||10,e.tmax||e.target||10]}
+function stageTargets(e,T0){var r=stageRange(e,e.level);e.target=T0;e.tmin=Math.min(r[0],T0);e.tmax=Math.max(r[1],T0)}
 function inDeload(k){var d=cfg.deload;return !!(d&&k>=d.from&&k<=d.to)}
 /* after a break of 10+ days the first session is light (re-entry); the person can override it */
 function gapBefore(k){var pr=dayKeys().filter(function(x){return x<k});if(!pr.length)return 0;return Math.round((parseYmd(k)-parseYmd(pr[pr.length-1]))/864e5)}
@@ -1923,10 +2000,11 @@ function sugReps(e,k){
   }
   if(e.rlow) return {kind:'rmax',day:k,title:e.name+': Bereich wieder anheben',text:'Zurück zum Bereich '+(e.rmin+2)+'–'+(e.rmax+2)+' Wiederholungen.',why:why};
   if(weightedNow(e)){
-    var w=Math.max.apply(null,last.map(function(s){return s.w||0})), nw=w>0?w+(e.wstep||2.5):5;
+    var w=Math.max.apply(null,last.map(function(s){return s.w||0})), nw=w>0?w+(e.wstep||2.5):(e.hblk?2.5:5);
     return {kind:'weight',to:nw,day:k,title:e.name+': mehr Gewicht',text:kgTxt(nw)+' kg Zusatzgewicht, Ziel wieder '+e.rmin+'–'+e.rmax+' Wiederholungen.',why:why};
   }
   if(e.level<e.ladder.length-1){
+    if(last.every(function(s){return s.rir===0})) return null; /* every set at the limit: confirm once more before a harder variation */
     return {kind:'stage',day:k,title:e.name+': nächste Stufe',text:'Wechsel zu „'+e.ladder[e.level+1]+'".',why:why+' Steige nur auf, wenn die Tiefe und Kontrolle sauber waren.'};
   }
   var rcap=e.rcap||15;
@@ -2603,7 +2681,7 @@ function exCard(e){
     var m=sets.length?exDayMetric(sets):null;
     return '<article class="card exa done slim'+(fx.jd?' justdone':'')+'" data-exid="'+e.id+'"><button class="ex-head" data-act="open" data-id="'+e.id+'" aria-expanded="false">'+
       '<span class="ex-t"><h3>'+esc(e.name)+fx.rec+'</h3><span class="sub">'+(m?esc(m.txt)+' · ':'')+dc+(e.type==='ladder'?(dc===1?' Serie':' Serien'):(dc===1?' Satz':' Sätze'))+'</span></span>'+
-      '<span class="cnt ok'+(fx.jd?' new':'')+'" aria-label="fertig">'+OKSVG+'</span></button>'+fbRow(e,todayKey())+
+      '<span class="cnt ok'+(fx.jd?' new':'')+'" aria-label="fertig">'+OKSVG+'</span></button>'+fbRow(e,todayKey())+rirRow(e)+
       (hv.length?'<button class="exhint" data-act="open" data-id="'+e.id+'"><i aria-hidden="true"></i>'+esc(hv[0].s)+(hv.length>1?' · +'+(hv.length-1):'')+'</button>':'')+'</article>';
   }
   var lm=lastMetric(e);
@@ -2611,7 +2689,7 @@ function exCard(e){
     '<span class="ex-t"><h3>'+esc(e.name)+fx.rec+'</h3><span class="sub">'+esc(subText(e))+'</span>'+(lm?'<span class="lastm">Letztes Mal: <b>'+esc(lm.txt)+'</b></span>':'')+'</span>'+
     '<span class="cnt'+(dn?' ok':'')+(fx.pop?' pop':'')+(fx.jd?' new':'')+'" aria-label="'+dc+' von '+pc+'">'+(dn?OKSVG:'<b>'+dc+'</b>/'+pc)+'</span></button>'+
     (hv.length&&!isOpen?'<button class="exhint" data-act="open" data-id="'+e.id+'"><i aria-hidden="true"></i>'+esc(hv[0].s)+(hv.length>1?' · +'+(hv.length-1):'')+'</button>':'')+
-    '<div class="pbar'+(fx.pop?' shine':'')+'"><i data-fxw="'+pct+'" style="width:'+fx.w0+'%"></i></div>'+(isOpen?(hs.length?(todayFocus?'<details class="hfold" data-fold="h-'+e.id+'"'+(foldOpen['h-'+e.id]?' open':'')+'><summary><i aria-hidden="true"></i><span>'+esc((hv[0]||hs[0]).s)+(hs.length>1?' · +'+(hs.length-1):'')+'</span></summary><div class="exhints">'+hs.map(function(x){return x.f}).join('')+'</div></details>':'<div class="exhints">'+hs.map(function(x){return x.f}).join('')+'</div>'):'')+panel(e):'')+'</article>';
+    '<div class="pbar'+(fx.pop?' shine':'')+'"><i data-fxw="'+pct+'" style="width:'+fx.w0+'%"></i></div>'+(blkBox(e)?'<div style="padding:10px 14px 0">'+blkBox(e)+'</div>':'')+(isOpen?(hs.length?(todayFocus?'<details class="hfold" data-fold="h-'+e.id+'"'+(foldOpen['h-'+e.id]?' open':'')+'><summary><i aria-hidden="true"></i><span>'+esc((hv[0]||hs[0]).s)+(hs.length>1?' · +'+(hs.length-1):'')+'</span></summary><div class="exhints">'+hs.map(function(x){return x.f}).join('')+'</div></details>':'<div class="exhints">'+hs.map(function(x){return x.f}).join('')+'</div>'):'')+panel(e):'')+'</article>';
 }
 var LRUNGS=5;
 var JOINTS=['Schulter','Ellbogen','Handgelenk','Knie','Rücken'];
@@ -3319,10 +3397,14 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='14.12.2026 (Version 45)';
-var APPNUM=45;
+var APPVER='26.12.2026 (Version 46)';
+var APPNUM=46;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
+  46:['Neu: Aufbaublock. Gibt es in einer Leiter (z. B. Klimmzüge oder Dips) 3 Wochen lang keine neue Bestleistung, schlägt dir die App an der Übung vor, 5 Wochen lang 3 × 6–12 zu trainieren. Du kannst starten oder „Nicht jetzt“ tippen. Danach kommt deine Leiter unverändert zurück.',
+      'Warum? Leitern trainieren sauber und ohne Ausreizen. Hängt der Fortschritt, hilft ein Block näher am Limit, Muskeln aufzubauen.',
+      'Neu bei Übungen mit Wiederholungen (z. B. Kniebeugen, Pistols): In der Pause kannst du antippen, wie viele saubere noch gegangen wären (0, 1, 2, 3+). Ziel sind 1–2. So merkst du, ob du zu früh aufhörst.',
+      'Fehler behoben: Wer eine Stufe von Hand zurückgestellt hat, behielt das kurze Ziel der schwereren Stufe. Jetzt passt das Ziel wieder zur Stufe.'],
   45:['Krankheitszeitraum anpassen: Auf dem Pausen-Bildschirm kannst du Beginn und Ende der Pause ändern. Vergessen, dich krank zu melden? Den Beginn kannst du bis zu 7 Tage zurücklegen. Eine Pause dauert so lange, wie du krank bist.'],
   44:['Startjoker: Jede Serie beginnt ab jetzt mit einem Joker. Eine verpasste Woche gleich am Anfang kostet dich also nicht mehr die Flamme. Danach gibt es wie bisher alle 4 Zielwochen einen weiteren, höchstens 2 auf Vorrat.',
       'Krank-Pause: Jede Woche, in der ein Pausentag liegt, zählt neutral und bricht die Serie nicht. Bist du nach 2 Tagen wieder fit, beendest du die Pause einfach. Schaffst du dein Wochenziel trotzdem, zählt die Woche normal mit.'],
@@ -3348,7 +3430,7 @@ function logicHtml(){
    sec('Steigern',[
      '<b>Bewertung nach der Leiter</b> (Leicht · Passt · Hart, erscheint wenn alle Serien geschafft sind): „Leicht“ steigert schon nach einer Einheit, „Hart“ hält die Leiter, zweimal „Hart“ geht einen Schritt zurück. Ohne Bewertung zählt „Passt“.',
      '<b>Leitern:</b> Nach 2 kompletten Einheiten (oder einmal „leicht“) kommt eine Serie dazu, bis 5 Serien oder höchstens 75 Wiederholungen. Dann rutscht die Leiter eine Stufe höher und startet wieder mit 3 Serien. Ab Spitze 6 kommen 2,5 kg dazu.',
-     '<b>Wiederholungen:</b> Doppelte Progression. Schaffen alle Sätze das obere Ende des Bereichs, kommt Gewicht oder die nächste Stufe dazu. Der Bereich wächst höchstens bis 15.',
+     '<b>Wiederholungen:</b> Doppelte Progression. Schaffen alle Sätze das obere Ende des Bereichs, kommt Gewicht oder die nächste Stufe dazu. Der Bereich wächst höchstens bis 15. Nach jedem Satz kannst du antippen, wie viele noch gegangen wären. War jeder Satz am Limit, wartet die schwerere Stufe noch ein Training. <b>Aufbaublock:</b> Gibt es in einer Leiter 3 Wochen lang keine neue Bestleistung (bei mindestens 4 Einheiten), schlägt die App 5 Wochen mit 3 × 6–12 vor. Du entscheidest. Danach kommt die Leiter zurück.',
      '<b>Holds:</b> Schaffen genug Holds das Ziel, wird es länger. Am oberen Ende kommt die nächste Stufe mit kürzerem Startziel. Bei Skills wie Front Lever und Handstand gilt eine Mindestzeit von 2–4 Wochen pro Stufe, weil Sehnen sich langsamer anpassen.',
      '<b>Neue Stufe:</b> Die ersten zwei Trainings sind ein Übergang: der erste Satz (bei einbeinigen Holds die ersten zwei, je ein Bein) in der neuen Stufe, der Rest in der alten. Bei „Nicht so fit“ oder „Klappt heute nicht“ bleibt es an dem Tag bei der alten Stufe.',
      '<b>Freier Handstand:</b> Erst ein Übungsblock (5–12 min, bester Hold zählt; zweimal am Ziel = 20 % mehr), danach Brust zur Wand mit eigenem Ziel bis 60 s.',
@@ -4294,7 +4376,8 @@ document.addEventListener('click',function(ev){
       if(!e) return;
       var nl=Math.max(0,Math.min(e.ladder.length-1,e.level+d));
       if(nl!==e.level){
-        e.level=nl;e.stageSince=ymd(new Date());
+        var wasB=e.bridge; e.level=nl;e.stageSince=ymd(new Date()); delete e.bridge;
+        if(e.type==='time') stageTargets(e,d<0?((wasB&&wasB.from===nl&&wasB.T)||stageRange(e,nl)[1]):stageRange(e,nl)[0]);
         if(d>0){e.up=(e.up||[]);e.up.push({d:ymd(new Date()),s:e.ladder[nl]})}
         cleanUps(e); saveCfg();
       }
@@ -4348,6 +4431,13 @@ document.addEventListener('click',function(ev){
         advance(hp.id);
       }
       break;
+    case 'rir':
+      var rk2=todayKey(), rs2=setsOn(rk2,id), rl2=rs2[rs2.length-1];
+      if(rl2){if(rl2.rir===+v)delete rl2.rir;else rl2.rir=+v;saveDay(rk2);if(T&&T.kind==='rest'){renderDock()}}
+      break;
+    case 'blkyes': if(e&&!e.hblk){startBlk(e);openId=id} break;
+    case 'blkno': if(e){e.blkNo=todayKey();saveCfg()} break;
+    case 'blkend': if(e&&e.hblk){if(setsOn(todayKey(),e.id).length) showToast('Heute schon trainiert. Beende den Block beim nächsten Mal.'); else endBlk(e)} break;
     case 'log':
       if(!e) return;
       var dd=draftFor(e);
@@ -5016,7 +5106,7 @@ document.addEventListener('change',function(ev){
 });
 
 render(); renderDock();
-initStore().catch(function(){}).then(function(){loading=false;autoOpened=false;if(!cfg.seenVer){cfg.seenVer=cfg.onboarded?39:APPNUM;saveCfg()}askPersist();if(cfg.exercises&&cfg.exercises.filter(cleanUps).length)saveCfg();if(!cfg.sjFrom){cfg.sjFrom=ymd(monday(new Date()));saveCfg()}if(!cfg.jokerFrom){var jm=monday(new Date());jm.setDate(jm.getDate()+7);cfg.jokerFrom=ymd(jm);if(cfg.jokerSeen==null)cfg.jokerSeen=streakInfo(cfg.settings.goal||3).stock;saveCfg()}if(!cfg.onboarded){if(dayKeys().length){cfg.onboarded=true;saveCfg()}else{ob=obNew(false);obStep=0}}autoApply();if(cfg.flameSeen==null&&dayKeys().length){var F0=flameNow();cfg.flameSeen=F0.l;saveCfg()}render()});
+initStore().catch(function(){}).then(function(){loading=false;try{blkCheck()}catch(err){}autoOpened=false;if(!cfg.seenVer){cfg.seenVer=cfg.onboarded?39:APPNUM;saveCfg()}askPersist();if(cfg.exercises&&cfg.exercises.filter(cleanUps).length)saveCfg();if(!cfg.sjFrom){cfg.sjFrom=ymd(monday(new Date()));saveCfg()}if(!cfg.jokerFrom){var jm=monday(new Date());jm.setDate(jm.getDate()+7);cfg.jokerFrom=ymd(jm);if(cfg.jokerSeen==null)cfg.jokerSeen=streakInfo(cfg.settings.goal||3).stock;saveCfg()}if(!cfg.onboarded){if(dayKeys().length){cfg.onboarded=true;saveCfg()}else{ob=obNew(false);obStep=0}}autoApply();if(cfg.flameSeen==null&&dayKeys().length){var F0=flameNow();cfg.flameSeen=F0.l;saveCfg()}render()});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&autoApply()){render()}});
 (function(){
   var view=$('#view');
