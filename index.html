@@ -2004,7 +2004,10 @@ function sugReps(e,k){
     return {kind:'weight',to:nw,day:k,title:e.name+': mehr Gewicht',text:kgTxt(nw)+' kg Zusatzgewicht, Ziel wieder '+e.rmin+'–'+e.rmax+' Wiederholungen.',why:why};
   }
   if(e.level<e.ladder.length-1){
-    if(last.every(function(s){return s.rir===0})) return null; /* every set at the limit: confirm once more before a harder variation */
+    /* every set at the limit: wait exactly one more training before a harder variation */
+    var atLim=function(a){return a.length>=n&&a.every(function(s){return s.v>=e.rmax&&s.rir===0})};
+    if(atLim(last)){var ls0=sessionsOf(e.id).filter(function(x){return x<k&&!lightDay(x)}), l0=ls0[ls0.length-1];
+      if(!(l0&&l0>=lastChange(e)&&atLim(setsOn(l0,e.id).filter(function(s){return s.s===stage}).slice(-n)))) return null;}
     return {kind:'stage',day:k,title:e.name+': nächste Stufe',text:'Wechsel zu „'+e.ladder[e.level+1]+'".',why:why+' Steige nur auf, wenn die Tiefe und Kontrolle sauber waren.'};
   }
   var rcap=e.rcap||15;
@@ -3397,7 +3400,7 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='26.12.2026 (Version 46)';
+var APPVER='27.12.2026 (Version 46.1)';
 var APPNUM=46;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
