@@ -3400,10 +3400,12 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='27.12.2026 (Version 46.1)';
-var APPNUM=46;
+var APPVER='28.12.2026 (Version 47)';
+var APPNUM=47;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
+  47:['Klügere Vorschläge: Grundlagenübungen, über die du schon hinaus bist (z. B. Scapula-Klimmzüge oder einfache Liegestütze), schlägt die App nicht mehr vor. Sie richtet sich danach, was du wirklich trainierst.',
+      'Neue Übungen starten auf einer Stufe, die zu deinem Stand passt (z. B. Ringrudern mit flacherem Körper). Übersprungen wird nur, was nachweislich zu leicht ist. Schwere Skills beginnen vorne. Du kannst die Stufe beim Hinzufügen selbst ändern oder später unter „Mehr“. Als Rudern zählen nur noch echte Ruderübungen.'],
   46:['Neu: Aufbaublock. Gibt es in einer Leiter (z. B. Klimmzüge oder Dips) 3 Wochen lang keine neue Bestleistung, schlägt dir die App an der Übung vor, 5 Wochen lang 3 × 6–12 zu trainieren. Du kannst starten oder „Nicht jetzt“ tippen. Danach kommt deine Leiter unverändert zurück.',
       'Warum? Leitern trainieren sauber und ohne Ausreizen. Hängt der Fortschritt, hilft ein Block näher am Limit, Muskeln aufzubauen.',
       'Neu bei Übungen mit Wiederholungen (z. B. Kniebeugen, Pistols): In der Pause kannst du antippen, wie viele saubere noch gegangen wären (0, 1, 2, 3+). Ziel sind 1–2. So merkst du, ob du zu früh aufhörst.',
@@ -3451,7 +3453,7 @@ function logicHtml(){
      '<b>Krank:</b> 7 Tage Pause. Jede Woche mit einem Pausentag zählt neutral, die Flamme bleibt erhalten. Früher wieder fit? Einfach die Pause beenden.'
    ])+
    sec('Plan',[
-     '<b>Block-Auswertung</b> alle '+cyc+' Wochen: Austausch bei Stillstand oder Beschwerden, Lücken für deine Ziele, nächste Schritte. Jeder Vorschlag braucht deine Zustimmung, Kernübungen werden nie ausgetauscht.',
+     '<b>Block-Auswertung</b> alle '+cyc+' Wochen: Austausch bei Stillstand oder Beschwerden, Lücken für deine Ziele, nächste Schritte. Jeder Vorschlag braucht deine Zustimmung, Kernübungen werden nie ausgetauscht. Grundlagen, über die du hinaus bist (z. B. Scapula-Klimmzüge, wenn du schon Klimmzug-Leitern trainierst), schlägt die App nicht vor.',
      '<b>Zeitbudget</b> '+budget()+' min ohne Aufwärmen: Die App schätzt jede Einheit und lernt dein echtes Tempo. Ist eine Einheit drüber, schlägt sie zuerst Kürzen vor (Leiter oder schwächste Übung). Neue Übungen kommen nur dazu, wenn Zeit und Belastung passen (höchstens 3 Zug-, 3 Drück-, 2 Bein- und 2 Rumpfübungen pro Einheit), sonst als Tausch. Pro Auswertung höchstens 2 neue Übungen, damit der Reiz nicht sprunghaft steigt.',
      '<b>Krafttest</b> alle '+cyc+' Wochen. Daraus berechnet die App Leiter, Ziele und Bereiche neu.'
    ])+
@@ -3621,7 +3623,7 @@ function libHave(L){var n=L.name.toLowerCase();return cfg.exercises.some(functio
 function libGoalsSel(){return cfg.libGoals||LIBGOALS.map(function(g){return g[0]})}
 function libListHtml(){
   var q=libQ.trim().toLowerCase(), mine=libCat==='Für dich', gs=libGoalsSel();
-  var L=LIB.filter(function(x){return (mine?(x.goals||[]).some(function(g){return gs.indexOf(g)>=0})&&eqOk(x):(libCat==='Alle'||x.cat===libCat))&&(!q||(x.name+' '+x.ladder.join(' ')).toLowerCase().indexOf(q)>=0)});
+  var L=LIB.filter(function(x){return (mine?(x.goals||[]).some(function(g){return gs.indexOf(g)>=0})&&eqOk(x)&&!outgrown(x.id):(libCat==='Alle'||x.cat===libCat))&&(!q||(x.name+' '+x.ladder.join(' ')).toLowerCase().indexOf(q)>=0)});
   if(!L.length) return '<p class="note" style="padding:12px 18px">'+(mine&&!gs.length?'Wähle oben mindestens ein Ziel.':'Nichts gefunden.')+'</p>';
   if(mine){
     var out='';
@@ -3991,7 +3993,7 @@ var LIBMAP={hs:'hstand',fl:'flever',pu:'pullup',dip:'dips',bss:'bulg',pis:'pisto
 var COV={
   hinge:{n:'Oberschenkelrückseite / hintere Kette',ids:['nordic','srdl','bridge']},
   quad:{n:'Beinkraft einbeinig',ids:['bulg','pistol','shrimp','stepup','cossack','sissy','revnord']},
-  hpull:{n:'Waagerechtes Ziehen',ids:['row','facepull','pullapart']},
+  hpull:{n:'Waagerechtes Ziehen',ids:['row','invrow']},
   shoulder:{n:'Schulterpflege',ids:['facepull','scappu','extrot','scappush','pullapart']},
   flassist:{n:'Front-Lever-Hilfsübung',ids:['scappu','flraise','icecream','archhold']},
   hsassist:{n:'Handstand-Hilfsübung',ids:['hspu','wallwalk','hsshrug','wristpu','shtap']},
@@ -4004,6 +4006,40 @@ function libOf(e){
   var n=e.name.toLowerCase(); return LIB.filter(function(x){return x.name.toLowerCase()===n})[0]||null;
 }
 function planIds(){var o=[];UNITS().forEach(function(w){(cfg.plan[w]||[]).forEach(function(id){if(o.indexOf(id)<0)o.push(id)})});return o}
+/* basics the person is clearly past (judged from what they actually train) are not suggested any more */
+var BASICS={pull:['scappu','hang','pullprog'],push:['pushup','scappush'],legs:['squat','lunge','stepup','bridge'],core:['plank'],hs:['crow']};
+function trainsLib(libs,ok){return cfg.exercises.some(function(e){return libs.indexOf(libIdOf(e))>=0&&(!ok||ok(e))&&sessionsOf(e.id).length>0})}
+function strongEx(e){return (e.peak||0)>=3||((e.test||{}).v||0)>=8}
+/* start stage of a new exercise: not always the easiest one, but one that fits what the person already trains */
+function startFor(L){
+  var pull=trainsLib(['pullup','chin'],strongEx), push=trainsLib(['dips','rdip'],strongEx);
+  var legs=trainsLib(['bulg','pistol','shrimp','squat','lunge']);
+  var wlegs=trainsLib(['bulg','pistol','squat','lunge'],function(e){return weightedNow(e)&&sessionsOf(e.id).some(function(k){return setsOn(k,e.id).some(function(x){return x.w>0})})});
+  var core=trainsLib(['hollow'],function(e){return (e.target||0)>=30})||trainsLib(['lsit','legr','dflag']);
+  var hs=trainsLib(['hstand'],function(e){return e.level>=1});
+  var fl=0; cfg.exercises.forEach(function(e){if(libIdOf(e)==='flever'&&sessionsOf(e.id).length) fl=Math.max(fl,e.level||0)});
+  /* rule: only skip stages that are clearly too easy; skills without proof start at the front */
+  var i={
+    row:pull?1:0, invrow:pull?2:0, pullprog:pull?2:0,
+    pushup:push?2:0, ringpu:push?1:0, rdip:push?1:0, sbdip:push?1:0, hspu:push&&hs?1:0,
+    wristpu:push?1:0, scappush:push?1:0, lsit:push&&core?1:0,
+    hollow:pull||push?1:0, plank:core?1:0, sideplank:core?1:0, hrock:core?1:0, legr:pull&&core?1:0,
+    bulg:wlegs?1:0, pistol:legs?1:0, squat:wlegs?3:legs?1:0, lunge:wlegs?2:legs?1:0,
+    stepup:wlegs?2:0, cossack:legs?1:0, srdl:wlegs?1:0, bridge:legs?1:0,
+    kickup:hs?1:0, wallwalk:hs?1:0,
+    flraise:Math.max(0,fl-1), icecream:Math.max(0,fl-1)
+  }[L.id]||0;
+  return Math.min(i,L.ladder.length-1);
+}
+function outgrown(id){
+  var g=Object.keys(BASICS).filter(function(k){return BASICS[k].indexOf(id)>=0})[0]; if(!g) return false;
+  var has=trainsLib, strong=strongEx;
+  if(g==='pull') return has(['pullup','chin'],strong);
+  if(g==='push') return has(['dips','rdip'],strong);
+  if(g==='legs') return has(['bulg','pistol','shrimp']);
+  if(g==='core') return has(['hollow','lsit','legr','dflag']);
+  return has(['hstand'],function(e){return e.level>=1});
+}
 function planLib(){return planIds().map(getEx).filter(Boolean).map(function(e){var L=libOf(e);return L?L.id:null}).filter(Boolean)}
 function coreIds(){return cfg.keep||(cfg.core||['hs','fl','pu','dip']).filter(function(id){return getEx(id)})}
 function learnRej(key){return ((cfg.learn||{}).rej||{})[key]}
@@ -4064,7 +4100,7 @@ function weakestIn(w,g,excl){
 }
 function reviewSugs(){
   var out=[], have=planLib(), ids=planIds(), core=coreIds(), goals=libGoalsSel(), B=budget();
-  var free=function(id){var L0=libById(id);return have.indexOf(id)<0&&!learnRej('add:'+id)&&!learnRej('swapin:'+id)&&(!L0||eqOk(L0))};
+  var free=function(id){var L0=libById(id);return have.indexOf(id)<0&&!learnRej('add:'+id)&&!learnRej('swapin:'+id)&&!outgrown(id)&&(!L0||eqOk(L0))};
   var used=[];
   /* 0. units over budget: shrink first (ladder cap, then remove). Not in free mode: there the pool is not one session */
   (cfg.mode==='free'?[]:['A','B']).forEach(function(w){
@@ -4108,7 +4144,7 @@ function reviewSugs(){
     var L=libOf(e), lid=L?L.id:null, cands=[];
     Object.keys(COV).forEach(function(c){if(lid&&COV[c].ids.indexOf(lid)>=0)cands=cands.concat(COV[c].ids)});
     if(!cands.length&&L) cands=LIB.filter(function(x){return libGrp(x)===libGrp(L)&&(x.goals||[]).some(function(g){return (L.goals||[]).indexOf(g)>=0})}).map(function(x){return x.id});
-    var alt=cands.filter(function(id){return id!==lid&&have.indexOf(id)<0&&!learnRej('swap:'+e.id+':'+id)})[0];
+    var alt=cands.filter(function(id){return id!==lid&&have.indexOf(id)<0&&!outgrown(id)&&!learnRej('swap:'+e.id+':'+id)})[0];
     if(!alt) return;
     var A=libById(alt); used.push(e.id);
     out.push({type:'swap',key:'swap:'+e.id+':'+alt,old:e.id,lib:alt,title:e.name+' → '+A.name,
@@ -4161,7 +4197,7 @@ function viewReview(){
     var A=x.lib?libById(x.lib):null;
     h+='<section class="card pad revcard"><span class="rt">'+({swap:'Austauschen',add:'Dazunehmen',rm:'Herausnehmen',cap:'Kürzen'}[x.type])+'</span><h2>'+esc(x.title)+'</h2><p>'+esc(x.text)+'</p>'+(x.note?'<p class="note">'+esc(x.note)+'</p>':'')+
       (x.type==='add'&&cfg.mode!=='free'?'<div class="row" style="margin-top:8px"><span>In Einheit</span><div class="seg" role="group" aria-label="Einheit">'+['A','B'].map(function(w){return '<button data-act="revunit" data-v="'+w+'" data-k="'+esc(x.key)+'" aria-pressed="'+(((cfg.revUnit||{})[x.key]||x.unit)===w)+'">'+w+'</button>'}).join('')+'</div></div>':'')+
-      (A&&A.ladder.length>1&&x.type!=='rm'?'<p class="note" style="margin-top:6px">Start mit Stufe „'+esc(A.ladder[0])+'“, steigert sich dann automatisch.</p>':'')+
+      (A&&A.ladder.length>1&&x.type!=='rm'?'<p class="note" style="margin-top:6px">Start mit Stufe „'+esc(A.ladder[startFor(A)])+'“'+(startFor(A)?' (passend zu deinem Stand)':'')+', steigert sich dann automatisch.</p>':'')+
       '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap;justify-content:flex-start"><button class="btn primary" data-act="revok" data-k="'+esc(x.key)+'">Annehmen</button><button class="btn" data-act="revno" data-k="'+esc(x.key)+'">Ablehnen</button>'+
  (x.type==='swap'||x.type==='rm'?'<button class="btn" data-act="revkeep" data-id="'+x.old+'" data-k="'+esc(x.key)+'">'+esc((getEx(x.old)||{}).name||'')+' behalten</button>':'')+'</div></section>';
   });
@@ -4172,7 +4208,7 @@ function viewReview(){
 }
 function addFromLib(id,w){
   var L=libById(id); if(!L) return null;
-  var keepS=libStart, keepU=libUnits; libStart=0; libUnits={A:w==='A',B:w==='B'};
+  var keepS=libStart, keepU=libUnits; libStart=startFor(L); libUnits={A:w==='A',B:w==='B'};
   var e=libAdd(id); libStart=keepS; libUnits=keepU; return e;
 }
 function reviewAct(key,ok){
@@ -4684,7 +4720,7 @@ document.addEventListener('click',function(ev){
     case 'libclose': libOpen=false; window.scrollTo(0,0); break;
     case 'libcat': libCat=v; libSel=null; break;
     case 'libgoal': var lg=libGoalsSel().slice(), li0=lg.indexOf(v); if(li0>=0) lg.splice(li0,1); else lg.push(v); cfg.libGoals=lg; libSel=null; saveCfg(); break;
-    case 'libsel': libSel=libSel===v?null:v; libStart=0; libUnits={A:false,B:false}; pendingScroll='.libitem.open'; break;
+    case 'libsel': libSel=libSel===v?null:v; libStart=libSel&&libById(libSel)?startFor(libById(libSel)):0; libUnits={A:false,B:false}; pendingScroll='.libitem.open'; break;
     case 'libstart': libStart=parseInt(v,10)||0; break;
     case 'libunit': libUnits[v]=!libUnits[v]; break;
     case 'libadd':
