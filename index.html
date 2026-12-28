@@ -1479,7 +1479,7 @@ function rirHint(e){
   return '<p class="note" style="margin:0 0 8px">'+t+'</p>';
 }
 /* build block (hypertrophy): offered when a ladder has no new best for 3 weeks. For 5 weeks the exercise runs as 3 x 6-12, then the ladder comes back unchanged. */
-var BLKF=['type','ladder','level','sets','rmin','rmax','rlow','weighted','wt','rest','note','stageSince','bridge','stageT'];
+var BLKF=['type','ladder','level','sets','rmin','rmax','rlow','weighted','wByUser','wt','rest','note','stageSince','bridge','stageT'];
 function dayNum(k){return Math.round(parseYmd(k)/864e5)}
 function pausedDays(a,b){var n=0;(cfg.pauses||[]).forEach(function(p){var f=Math.max(dayNum(a),dayNum(p.from)),t=Math.min(dayNum(b),dayNum(p.to));if(t>=f)n+=t-f+1});return n}
 function blkDue(e){
@@ -1638,9 +1638,48 @@ function needsTest(e){
   var wk=Math.floor((now-parseYmd(e.test.d))/(7*864e5));
   return wk>=(cfg.settings.cycle||6)?'Der letzte Test ist '+wk+' Wochen her.':null;
 }
+/* a test far above the range means the exercise itself is too easy: offer the next harder stage instead of ever more reps */
+/* some exercises can get harder with added weight instead of switching to another variation; the person chooses */
+var WEIGHTABLE=['pushup','ringpu','row','invrow','squat','lunge','stepup','cossack','bulg','pistol','shrimp','bridge','srdl'];
+function canWeight(e){
+  if(e.type!=='reps'||e.hblk||weightedNow(e)||WEIGHTABLE.indexOf(libIdOf(e))<0) return false;
+  if(/gewicht$/i.test(e.ladder[e.level+1]||'')) return false;
+  return !/Hände erhöht|Festhalten|Box|Stuhl|steil|Negativ|mit Band|Knie gebeugt|Kniestand|Auf Knien/i.test(e.ladder[e.level]||'');
+}
+function useWeight(e){
+  var L=libById(libIdOf(e)), ses=sessionsOf(e.id);
+  e.weighted=true; e.wByUser=true; e.wt=e.wt||5; delete e.rlow; delete e.bridge;
+  if(L&&L.rmax){e.rmin=L.rmin;e.rmax=L.rmax}
+  delete draft[e.id]; if(ses.length) e.evalDay=ses[ses.length-1];
+  (e.up=e.up||[]).push({d:todayKey(),s:'Zusatzgewicht '+e.wt+' kg'}); saveCfg();
+  showToast(e.name+': Start mit '+e.wt+' kg. Passe das Gewicht an, wenn es nicht passt.');
+}
+function testTooEasy(e,v){
+  if(e.type==='ladder'||e.hblk||e.level>=e.ladder.length-1) return false;
+  if(e.type==='time'){var top=stageRange(e,e.level)[1]||e.tmax;return !!top&&v>=Math.ceil(top*1.5)}
+  var L=libById(libIdOf(e)), rm=(L&&L.rmax)||e.rmax;
+  return !!rm&&v>=Math.ceil(rm*1.5);
+}
+function testStageUp(e){
+  e.level++; e.stageSince=todayKey(); delete e.bridge; delete e.rlow;
+  var L=libById(libIdOf(e));
+  if(e.type==='time') stageTargets(e,stageRange(e,e.level)[0]);
+  else if(L&&L.rmax){e.rmin=L.rmin;e.rmax=L.rmax}
+  (e.up=e.up||[]).push({d:todayKey(),s:'Test: '+e.ladder[e.level]});
+  delete e.test; delete draft[e.id]; saveCfg();
+}
 function testBlock(e){
   var res=testRes[e.id];
   if(res){
+    if(testTooEasy(e,res.v)&&canWeight(e)){
+      return '<div class="goals tblock"><p><b>Ergebnis: '+res.v+' Wiederholungen. Das ist für diese Stufe zu leicht.</b></p><p>Wie willst du weitermachen?</p>'+
+        '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn primary" data-act="testw" data-id="'+e.id+'">Mit Gewicht bleiben</button><button class="btn" data-act="testup" data-id="'+e.id+'">Auf „'+esc(e.ladder[e.level+1])+'“ wechseln</button><button class="btn" data-act="testskip" data-id="'+e.id+'">Alles so lassen</button></div></div>';
+    }
+    if(testTooEasy(e,res.v)){
+      var nx=e.ladder[e.level+1];
+      return '<div class="goals tblock"><p><b>Ergebnis: '+res.v+(e.type==='time'?' s':' Wiederholungen')+'. Diese Stufe ist zu leicht für dich.</b></p><p>Besser: „'+esc(nx)+'“. Mach 3 Minuten Pause und teste dort.</p>'+
+        '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn primary" data-act="testup" data-id="'+e.id+'">Wechseln und testen</button><button class="btn" data-act="testapply" data-id="'+e.id+'">Hier bleiben</button></div></div>';
+    }
     return '<div class="goals tblock"><p><b>Ergebnis: '+res.v+(e.type==='time'?' s':' Wdh.')+(res.w>0?' mit '+res.w+' kg':'')+'</b></p><p>Vorschlag für deine Einstellungen: '+esc(res.prop.text)+'.</p><p class="note">'+esc(res.prop.why)+'</p>'+
       '<div class="row"><button class="btn primary" data-act="testapply" data-id="'+e.id+'">Übernehmen</button><button class="btn" data-act="testskip" data-id="'+e.id+'">Nicht ändern</button></div></div>';
   }
@@ -2008,7 +2047,7 @@ function sugReps(e,k){
     var atLim=function(a){return a.length>=n&&a.every(function(s){return s.v>=e.rmax&&s.rir===0})};
     if(atLim(last)){var ls0=sessionsOf(e.id).filter(function(x){return x<k&&!lightDay(x)}), l0=ls0[ls0.length-1];
       if(!(l0&&l0>=lastChange(e)&&atLim(setsOn(l0,e.id).filter(function(s){return s.s===stage}).slice(-n)))) return null;}
-    return {kind:'stage',day:k,title:e.name+': nächste Stufe',text:'Wechsel zu „'+e.ladder[e.level+1]+'".',why:why+' Steige nur auf, wenn die Tiefe und Kontrolle sauber waren.'};
+    return {kind:'stage',ask:canWeight(e),day:k,title:e.name+': nächste Stufe',text:'Wechsel zu „'+e.ladder[e.level+1]+'".'+(canWeight(e)?' Oder du bleibst bei „'+e.ladder[e.level]+'" und nimmst Gewicht dazu.':''),why:why+' Steige nur auf, wenn die Tiefe und Kontrolle sauber waren.'};
   }
   var rcap=e.rcap||15;
   if(e.rmax+2>rcap) return {kind:'info',day:k,title:e.name+': Bereich ausgereizt',text:'Mehr als '+rcap+' Wiederholungen bringen für Kraft wenig. Ergänze unter Plan → Übungen und Leitern eine schwerere Stufe oder nimm Zusatzgewicht.',why:why};
@@ -2543,7 +2582,7 @@ function autoApply(){
   cfg.log=cfg.log||[];
   cfg.exercises.forEach(function(e){
     var s=suggestFor(e);
-    if(!s||s.kind==='info'||s.day>=t) return;
+    if(!s||s.kind==='info'||s.ask||s.day>=t) return; /* ask: the person chooses between weight and next stage */
     var snap=snapshot(e);
     applySug(e,s);
     cfg.log.push({id:'l'+Date.now()+e.id,eid:e.id,d:t,day:s.day,title:s.title,text:s.text,why:s.why,snap:snap,seen:false});
@@ -3126,11 +3165,11 @@ function viewToday(){
     var r=firstTest(e)?null:needsTest(e);
     if(r) addH(e.id,'Krafttest empfohlen','<div class="sg"><h3>Krafttest</h3><p class="note">'+esc(r)+'</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="testnow" data-id="'+e.id+'">Jetzt testen</button><button class="btn" data-act="testlater" data-id="'+e.id+'">Später</button></div></div>',true);
     var sgx=suggestFor(e); if(!sgx) return;
-    var pendx=cfg.settings.auto&&sgx.kind!=='info'&&sgx.day===todayKey();
+    var pendx=cfg.settings.auto&&sgx.kind!=='info'&&!sgx.ask&&sgx.day===todayKey();
     if(pendx){addH(e.id,'Vorgemerkt: '+hstrip(sgx.title,e),'<div class="sg"><h3>Fürs nächste Training vorgemerkt</h3><p>'+esc(sgx.text)+'</p></div>');return}
     var info=sgx.kind==='info';
     addH(e.id,(info?'':'Vorschlag: ')+hstrip(sgx.title,e),'<div class="sg"><h3>'+esc(sgx.title)+'</h3><p>'+esc(sgx.text)+'</p>'+(sgx.why?'<p class="note">'+esc(sgx.why)+'</p>':'')+
-      '<div class="row" style="margin-top:8px">'+(info?'<button class="btn" data-act="sugno" data-id="'+e.id+'">Verstanden</button>':'<button class="btn primary" data-act="sugok" data-id="'+e.id+'">Übernehmen</button><button class="btn" data-act="sugno" data-id="'+e.id+'">Nicht jetzt</button>')+'</div></div>');
+      '<div class="row" style="margin-top:8px">'+(info?'<button class="btn" data-act="sugno" data-id="'+e.id+'">Verstanden</button>':'<button class="btn primary" data-act="sugok" data-id="'+e.id+'">'+(sgx.ask?'Stufe wechseln':'Übernehmen')+'</button>'+(sgx.ask?'<button class="btn" data-act="sugw" data-id="'+e.id+'">Mit Gewicht bleiben</button>':'')+'<button class="btn" data-act="sugno" data-id="'+e.id+'">Nicht jetzt</button>')+'</div></div>');
   });
   var nx=0;
   var dl=deloadInfo();
@@ -3400,10 +3439,12 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='28.12.2026 (Version 47)';
-var APPNUM=47;
+var APPVER='28.12.2026 (Version 48)';
+var APPNUM=48;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
+  48:['Krafttest: Ist eine Stufe deutlich zu leicht, schlägt die App die nächstschwerere vor und du testest dort.',
+      'Du wählst: Bei Übungen wie Liegestütze, Rudern oder Kniebeugen kannst du statt zur nächsten Variante auch bei deiner Übung bleiben und Gewicht dazunehmen, z. B. mit Rucksack. Das gilt im Krafttest und bei Stufen-Vorschlägen. Von allein wechselt die App dort nicht mehr.'],
   47:['Klügere Vorschläge: Grundlagenübungen, über die du schon hinaus bist (z. B. Scapula-Klimmzüge oder einfache Liegestütze), schlägt die App nicht mehr vor. Sie richtet sich danach, was du wirklich trainierst.',
       'Neue Übungen starten auf einer Stufe, die zu deinem Stand passt (z. B. Ringrudern mit flacherem Körper). Übersprungen wird nur, was nachweislich zu leicht ist. Schwere Skills beginnen vorne. Du kannst die Stufe beim Hinzufügen selbst ändern oder später unter „Mehr“. Als Rudern zählen nur noch echte Ruderübungen.'],
   46:['Neu: Aufbaublock. Gibt es in einer Leiter (z. B. Klimmzüge oder Dips) 3 Wochen lang keine neue Bestleistung, schlägt dir die App an der Übung vor, 5 Wochen lang 3 × 6–12 zu trainieren. Du kannst starten oder „Nicht jetzt“ tippen. Danach kommt deine Leiter unverändert zurück.',
@@ -3435,7 +3476,7 @@ function logicHtml(){
    sec('Steigern',[
      '<b>Bewertung nach der Leiter</b> (Leicht · Passt · Hart, erscheint wenn alle Serien geschafft sind): „Leicht“ steigert schon nach einer Einheit, „Hart“ hält die Leiter, zweimal „Hart“ geht einen Schritt zurück. Ohne Bewertung zählt „Passt“.',
      '<b>Leitern:</b> Nach 2 kompletten Einheiten (oder einmal „leicht“) kommt eine Serie dazu, bis 5 Serien oder höchstens 75 Wiederholungen. Dann rutscht die Leiter eine Stufe höher und startet wieder mit 3 Serien. Ab Spitze 6 kommen 2,5 kg dazu.',
-     '<b>Wiederholungen:</b> Doppelte Progression. Schaffen alle Sätze das obere Ende des Bereichs, kommt Gewicht oder die nächste Stufe dazu. Der Bereich wächst höchstens bis 15. Nach jedem Satz kannst du antippen, wie viele noch gegangen wären. War jeder Satz am Limit, wartet die schwerere Stufe noch ein Training. <b>Aufbaublock:</b> Gibt es in einer Leiter 3 Wochen lang keine neue Bestleistung (bei mindestens 4 Einheiten), schlägt die App 5 Wochen mit 3 × 6–12 vor. Du entscheidest. Danach kommt die Leiter zurück.',
+     '<b>Wiederholungen:</b> Doppelte Progression. Schaffen alle Sätze das obere Ende des Bereichs, kommt Gewicht oder die nächste Stufe dazu. Bei Übungen wie Liegestütze, Rudern oder Kniebeugen wählst du selbst: nächste Variante oder Zusatzgewicht. Der Bereich wächst höchstens bis 15. Nach jedem Satz kannst du antippen, wie viele noch gegangen wären. War jeder Satz am Limit, wartet die schwerere Stufe noch ein Training. <b>Aufbaublock:</b> Gibt es in einer Leiter 3 Wochen lang keine neue Bestleistung (bei mindestens 4 Einheiten), schlägt die App 5 Wochen mit 3 × 6–12 vor. Du entscheidest. Danach kommt die Leiter zurück.',
      '<b>Holds:</b> Schaffen genug Holds das Ziel, wird es länger. Am oberen Ende kommt die nächste Stufe mit kürzerem Startziel. Bei Skills wie Front Lever und Handstand gilt eine Mindestzeit von 2–4 Wochen pro Stufe, weil Sehnen sich langsamer anpassen.',
      '<b>Neue Stufe:</b> Die ersten zwei Trainings sind ein Übergang: der erste Satz (bei einbeinigen Holds die ersten zwei, je ein Bein) in der neuen Stufe, der Rest in der alten. Bei „Nicht so fit“ oder „Klappt heute nicht“ bleibt es an dem Tag bei der alten Stufe.',
      '<b>Freier Handstand:</b> Erst ein Übungsblock (5–12 min, bester Hold zählt; zweimal am Ziel = 20 % mehr), danach Brust zur Wand mit eigenem Ziel bis 60 s.',
@@ -3455,7 +3496,7 @@ function logicHtml(){
    sec('Plan',[
      '<b>Block-Auswertung</b> alle '+cyc+' Wochen: Austausch bei Stillstand oder Beschwerden, Lücken für deine Ziele, nächste Schritte. Jeder Vorschlag braucht deine Zustimmung, Kernübungen werden nie ausgetauscht. Grundlagen, über die du hinaus bist (z. B. Scapula-Klimmzüge, wenn du schon Klimmzug-Leitern trainierst), schlägt die App nicht vor.',
      '<b>Zeitbudget</b> '+budget()+' min ohne Aufwärmen: Die App schätzt jede Einheit und lernt dein echtes Tempo. Ist eine Einheit drüber, schlägt sie zuerst Kürzen vor (Leiter oder schwächste Übung). Neue Übungen kommen nur dazu, wenn Zeit und Belastung passen (höchstens 3 Zug-, 3 Drück-, 2 Bein- und 2 Rumpfübungen pro Einheit), sonst als Tausch. Pro Auswertung höchstens 2 neue Übungen, damit der Reiz nicht sprunghaft steigt.',
-     '<b>Krafttest</b> alle '+cyc+' Wochen. Daraus berechnet die App Leiter, Ziele und Bereiche neu.'
+     '<b>Krafttest</b> alle '+cyc+' Wochen. Daraus berechnet die App Leiter, Ziele und Bereiche neu. Liegt das Ergebnis weit über dem Bereich, schlägt sie eine schwerere Stufe zum Testen vor.'
    ])+
    sec('Mitlernen',[
      'Musste eine Übung nach Steigerungen öfter zurück, steigert die App dort vorsichtiger: Sie wartet auf eine bestätigende Einheit mehr.',
@@ -4415,6 +4456,7 @@ document.addEventListener('click',function(ev){
       if(!e) return;
       var nl=Math.max(0,Math.min(e.ladder.length-1,e.level+d));
       if(nl!==e.level){
+        if(e.wByUser){delete e.wByUser;delete e.weighted;delete e.wt;delete draft[e.id]}
         var wasB=e.bridge; e.level=nl;e.stageSince=ymd(new Date()); delete e.bridge;
         if(e.type==='time') stageTargets(e,d<0?((wasB&&wasB.from===nl&&wasB.T)||stageRange(e,nl)[1]):stageRange(e,nl)[0]);
         if(d>0){e.up=(e.up||[]);e.up.push({d:ymd(new Date()),s:e.ladder[nl]})}
@@ -4498,6 +4540,9 @@ document.addEventListener('click',function(ev){
     case 'testapply':
       if(e&&testRes[id]){var wasFirst=!sessionsOf(e.id).length;applyTest(e,testRes[id].prop);if(wasFirst){showToast('Startwerte gesetzt. Kurze Pause, dann geht es los.');startRest(e.id)}}
       testOpen=null; delete testRes[id]; delete testDraft[id]; break;
+    case 'testup': if(e&&testRes[id]){testStageUp(e);delete testRes[id];delete testDraft[id];testOpen=id;pendingScroll='.tblock'} break;
+    case 'testw': if(e&&testRes[id]){useWeight(e);testOpen=null;delete testRes[id];delete testDraft[id]} break;
+    case 'sugw': if(e){var sw=suggestFor(e);if(sw&&sw.ask){useWeight(e)}} break;
     case 'testskip': testOpen=null; delete testRes[id]; delete testDraft[id]; break;
     case 'testhints': cfg.settings.testHints=(v==='1'); saveCfg(); break;
     case 'cycle': cfg.settings.cycle=+v; saveCfg(); break;
