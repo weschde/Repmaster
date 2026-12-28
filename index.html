@@ -1459,7 +1459,7 @@ function renderDock(){
 var blk={};
 function blkDraft(e){if(!blk[e.id]){var lm=null,ks=dayKeys();for(var i=ks.length-1;i>=0&&lm==null;i--){(days[ks[i]].sets||[]).forEach(function(x){if(x.e===e.id&&x.s===e.ladder[e.level])lm=Math.max(lm||0,x.v)})}blk[e.id]={v:lm||e.target||5,ran:false}}return blk[e.id]}
 /* weight progression: exercises marked weighted, or any reps exercise whose current stage is a weight stage ("Mit Gewicht") */
-function weightedNow(e){return !!e.weighted||(e.type==='reps'&&/gewicht/i.test(e.ladder[e.level]||'')&&!/k(ö|oe)rpergewicht/i.test(e.ladder[e.level]||''))}
+function weightedNow(e){return !!e.weighted||(e.type==='reps'&&/gewicht/i.test(e.ladder[e.level]||'')&&!/ohne gewicht/i.test(e.ladder[e.level]||'')&&!/k(ö|oe)rpergewicht/i.test(e.ladder[e.level]||''))}
 function sidesOn(e){return !!e.per&&e.type==='reps'&&e.sides!==false}
 /* RIR: how many clean reps would still have been possible (reps exercises only, optional) */
 function rirRow(e){
@@ -1660,6 +1660,7 @@ function testTooEasy(e,v){
   var L=libById(libIdOf(e)), rm=(L&&L.rmax)||e.rmax;
   return !!rm&&v>=Math.ceil(rm*1.5);
 }
+function testHigh(e,v){var L=libById(libIdOf(e)), rm=(L&&L.rmax)||e.rmax; return !!rm&&v>=Math.ceil(rm*1.5)}
 function testStageUp(e){
   e.level++; e.stageSince=todayKey(); delete e.bridge; delete e.rlow;
   var L=libById(libIdOf(e));
@@ -1674,6 +1675,10 @@ function testBlock(e){
     if(testTooEasy(e,res.v)&&canWeight(e)){
       return '<div class="goals tblock"><p><b>Ergebnis: '+res.v+' Wiederholungen. Das ist für diese Stufe zu leicht.</b></p><p>Wie willst du weitermachen?</p>'+
         '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn primary" data-act="testw" data-id="'+e.id+'">Mit Gewicht bleiben</button><button class="btn" data-act="testup" data-id="'+e.id+'">Auf „'+esc(e.ladder[e.level+1])+'“ wechseln</button><button class="btn" data-act="testskip" data-id="'+e.id+'">Alles so lassen</button></div></div>';
+    }
+    if(e.level>=e.ladder.length-1&&canWeight(e)&&testHigh(e,res.v)){
+      return '<div class="goals tblock"><p><b>Ergebnis: '+res.v+' Wiederholungen. Das ist für die letzte Stufe zu leicht.</b></p><p>Wie willst du weitermachen?</p>'+
+        '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn primary" data-act="testw" data-id="'+e.id+'">Gewicht dazunehmen</button><button class="btn" data-act="testskip" data-id="'+e.id+'">Alles so lassen</button></div></div>';
     }
     if(testTooEasy(e,res.v)){
       var nx=e.ladder[e.level+1];
@@ -2049,9 +2054,10 @@ function sugReps(e,k){
       if(!(l0&&l0>=lastChange(e)&&atLim(setsOn(l0,e.id).filter(function(s){return s.s===stage}).slice(-n)))) return null;}
     return {kind:'stage',ask:canWeight(e),day:k,title:e.name+': nächste Stufe',text:'Wechsel zu „'+e.ladder[e.level+1]+'".'+(canWeight(e)?' Oder du bleibst bei „'+e.ladder[e.level]+'" und nimmst Gewicht dazu.':''),why:why+' Steige nur auf, wenn die Tiefe und Kontrolle sauber waren.'};
   }
-  var rcap=e.rcap||15;
+  var rcap=e.rcap||15, cw=canWeight(e);
+  if(e.rmax+2>rcap&&cw) return {kind:'info',ask:true,day:k,title:e.name+': Bereich ausgereizt',text:'Mehr als '+rcap+' Wiederholungen bringen für Kraft wenig. Nimm Gewicht dazu, z. B. mit einem Rucksack.',why:why};
   if(e.rmax+2>rcap) return {kind:'info',day:k,title:e.name+': Bereich ausgereizt',text:'Mehr als '+rcap+' Wiederholungen bringen für Kraft wenig. Ergänze unter Plan → Übungen und Leitern eine schwerere Stufe oder nimm Zusatzgewicht.',why:why};
-  return {kind:'rmax',day:k,title:e.name+': Bereich anheben',text:'Neuer Bereich '+(e.rmin+2)+'–'+(e.rmax+2)+' Wiederholungen.',why:why};
+  return {kind:'rmax',ask:cw,day:k,title:e.name+': Bereich anheben',text:'Neuer Bereich '+(e.rmin+2)+'–'+(e.rmax+2)+' Wiederholungen.'+(cw?' Oder du nimmst Gewicht dazu, z. B. mit einem Rucksack.':''),why:why};
 }
 function suggestFor(e){
   var ses=sessionsOf(e.id);
@@ -3169,7 +3175,7 @@ function viewToday(){
     if(pendx){addH(e.id,'Vorgemerkt: '+hstrip(sgx.title,e),'<div class="sg"><h3>Fürs nächste Training vorgemerkt</h3><p>'+esc(sgx.text)+'</p></div>');return}
     var info=sgx.kind==='info';
     addH(e.id,(info?'':'Vorschlag: ')+hstrip(sgx.title,e),'<div class="sg"><h3>'+esc(sgx.title)+'</h3><p>'+esc(sgx.text)+'</p>'+(sgx.why?'<p class="note">'+esc(sgx.why)+'</p>':'')+
-      '<div class="row" style="margin-top:8px">'+(info?'<button class="btn" data-act="sugno" data-id="'+e.id+'">Verstanden</button>':'<button class="btn primary" data-act="sugok" data-id="'+e.id+'">'+(sgx.ask?'Stufe wechseln':'Übernehmen')+'</button>'+(sgx.ask?'<button class="btn" data-act="sugw" data-id="'+e.id+'">Mit Gewicht bleiben</button>':'')+'<button class="btn" data-act="sugno" data-id="'+e.id+'">Nicht jetzt</button>')+'</div></div>');
+      '<div class="row" style="margin-top:8px">'+(info?(sgx.ask?'<button class="btn primary" data-act="sugw" data-id="'+e.id+'">Mit Gewicht</button>':'')+'<button class="btn" data-act="sugno" data-id="'+e.id+'">Verstanden</button>':'<button class="btn primary" data-act="sugok" data-id="'+e.id+'">'+(sgx.ask?(sgx.kind==='rmax'?'Mehr Wiederholungen':'Stufe wechseln'):'Übernehmen')+'</button>'+(sgx.ask?'<button class="btn" data-act="sugw" data-id="'+e.id+'">'+(sgx.kind==='rmax'?'Mit Gewicht':'Mit Gewicht bleiben')+'</button>':'')+'<button class="btn" data-act="sugno" data-id="'+e.id+'">Nicht jetzt</button>')+'</div></div>');
   });
   var nx=0;
   var dl=deloadInfo();
@@ -3439,10 +3445,12 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='28.12.2026 (Version 48)';
-var APPNUM=48;
+var APPVER='28.12.2026 (Version 49)';
+var APPNUM=49;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
+  49:['Gewicht als Steigerung gibt es jetzt auch auf der letzten Stufe einer Übung (z. B. Archer-Rudern oder Shrimp Squats): Die App bietet dir dort „Mit Gewicht“ an.',
+      'Behoben: Beim einbeinigen Kreuzheben hat die App auf der Stufe „Ohne Gewicht“ schon Kilos vorgeschlagen. Jetzt wechselt sie zuerst sauber auf „Mit Gewicht“.'],
   48:['Krafttest: Ist eine Stufe deutlich zu leicht, schlägt die App die nächstschwerere vor und du testest dort.',
       'Du wählst: Bei Übungen wie Liegestütze, Rudern oder Kniebeugen kannst du statt zur nächsten Variante auch bei deiner Übung bleiben und Gewicht dazunehmen, z. B. mit Rucksack. Das gilt im Krafttest und bei Stufen-Vorschlägen. Von allein wechselt die App dort nicht mehr.'],
   47:['Klügere Vorschläge: Grundlagenübungen, über die du schon hinaus bist (z. B. Scapula-Klimmzüge oder einfache Liegestütze), schlägt die App nicht mehr vor. Sie richtet sich danach, was du wirklich trainierst.',
