@@ -1547,6 +1547,7 @@ function uniStage(e,name){return e.type==='time'&&!e.per&&/one[- ]?leg|one[- ]?a
 function bridgeInfo(e){
   var b=e.bridge; if(!b||e.type==='ladder'||e.level!==b.from+1) return null;
   var now=e.ladder[e.level]||'', t=todayKey(), td=days[t];
+  if(e.level===freeIdx(e)) return null;
   var n=sessionsOf(e.id).filter(function(k){return k>=b.day&&k<t&&setsOn(k,e.id).some(function(x){return x.s===now})}).length;
   if(n>=2) return null;
   var manual=!!(td&&td.bridgeSkip&&td.bridgeSkip[e.id]), light=lightDay(t);
@@ -1654,7 +1655,20 @@ function useWeight(e){
   (e.up=e.up||[]).push({d:todayKey(),s:'Zusatzgewicht '+e.wt+' kg'}); saveCfg();
   showToast(e.name+': Start mit '+e.wt+' kg. Passe das Gewicht an, wenn es nicht passt.');
 }
+/* handstand: once a wall hold reaches 30 s, the free stage is the next step (free practice first, then chest to wall) */
+var FREEHS=30;
+function freeIdx(e){
+  if(e.type!=='time'||!e.ladder.some(function(x){return /brust zur wand/i.test(x)})) return -1;
+  for(var i=0;i<e.ladder.length;i++) if(/frei/i.test(e.ladder[i])) return i;
+  return -1;
+}
+function onWall(e){return freeIdx(e)>=0&&/zur wand/i.test(e.ladder[e.level]||'')}
+function goFree(e){
+  e.level=freeIdx(e); e.stageSince=todayKey(); delete e.bridge; delete e.noFree;
+  stageTargets(e,stageRange(e,e.level)[0]); e.supT=FREEHS; delete draft[e.id];
+}
 function testTooEasy(e,v){
+  if(onWall(e)) return v>=FREEHS;
   if(e.type==='ladder'||e.hblk||e.level>=e.ladder.length-1) return false;
   if(e.type==='time'){var top=stageRange(e,e.level)[1]||e.tmax;return !!top&&v>=Math.ceil(top*1.5)}
   var L=libById(libIdOf(e)), rm=(L&&L.rmax)||e.rmax;
@@ -1662,6 +1676,7 @@ function testTooEasy(e,v){
 }
 function testHigh(e,v){var L=libById(libIdOf(e)), rm=(L&&L.rmax)||e.rmax; return !!rm&&v>=Math.ceil(rm*1.5)}
 function testStageUp(e){
+  if(onWall(e)){goFree(e);(e.up=e.up||[]).push({d:todayKey(),s:'Test: '+e.ladder[e.level]});delete e.test;saveCfg();return}
   e.level++; e.stageSince=todayKey(); delete e.bridge; delete e.rlow;
   var L=libById(libIdOf(e));
   if(e.type==='time') stageTargets(e,stageRange(e,e.level)[0]);
@@ -1679,6 +1694,10 @@ function testBlock(e){
     if(e.level>=e.ladder.length-1&&canWeight(e)&&testHigh(e,res.v)){
       return '<div class="goals tblock"><p><b>Ergebnis: '+res.v+' Wiederholungen. Das ist für die letzte Stufe zu leicht.</b></p><p>Wie willst du weitermachen?</p>'+
         '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn primary" data-act="testw" data-id="'+e.id+'">Gewicht dazunehmen</button><button class="btn" data-act="testskip" data-id="'+e.id+'">Alles so lassen</button></div></div>';
+    }
+    if(onWall(e)&&testTooEasy(e,res.v)){
+      return '<div class="goals tblock"><p><b>Ergebnis: '+res.v+' s an der Wand. Du bist bereit für freies Üben.</b></p><p>Ab jetzt: zuerst frei üben, solange du frisch bist, danach Brust zur Wand für eine gerade Linie.</p>'+
+        '<div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn primary" data-act="testup" data-id="'+e.id+'">Umstellen und frei testen</button><button class="btn" data-act="testapply" data-id="'+e.id+'">An der Wand bleiben</button></div></div>';
     }
     if(testTooEasy(e,res.v)){
       var nx=e.ladder[e.level+1];
@@ -1700,7 +1719,7 @@ function testBlock(e){
   var h='<div class="goals tblock"><p class="tt">Krafttest</p>'+row(e.type==='time'?'Längster sauberer Hold':(e.per?'Maximum pro Bein':'Maximum bis zum Versagen'),dr.v+(e.type==='time'?' s':''),'v',1);
   if(e.type!=='time') h+=row('Zusatzgewicht',dr.w>0?dr.w+' kg':'ohne','w',2.5);
   h+='<p class="note">Ausgeruht, zu Beginn der Einheit, ein Versuch bis zum Versagen mit sauberer Technik.'+(e.type==='time'?' Am einfachsten mit dem Timer: Er übernimmt die Zeit beim Stoppen.':' Danach hier eintragen.')+'</p>'+
-     '<div class="row">'+(e.type==='time'?'<button class="btn" data-act="testhold" data-id="'+e.id+'">Mit Timer messen</button>':'')+'<button class="btn primary" data-act="testsave" data-id="'+e.id+'">Test speichern</button></div></div>';
+     '<div class="row">'+(e.type==='time'?'<button class="btn primary" data-act="testhold" data-id="'+e.id+'">Test starten (Timer)</button>':'')+'<button class="btn'+(e.type==='time'?'':' primary')+'" data-act="testsave" data-id="'+e.id+'">Test speichern</button></div><button class="linkbtn" data-act="testskip" data-id="'+e.id+'">Test abbrechen</button></div>';
   return h;
 }
 function goalsBlock(e){
@@ -1730,14 +1749,14 @@ function panel(e){
        '<p class="note">An einem angepassten Tag schlägt die App für diese Übung keine Steigerung vor. Ebenso nach einem Tag mit Beschwerden.</p></div>';
   }
   var nx=nextStage(e), bi=nx.bi;
-  if(nx.sup&&!bi) h+='<div class="bridge"><b>Erst frei üben, dann Wand</b><br>'+nx.sup.min+' Minuten freies Üben: abdrücken, so oft du willst, mit kurzen Pausen, bevor es müde wird. Ein leiser Ton jede Sekunde (jeder 5. etwas heller) hilft beim Mitzählen. Danach den besten Hold eintragen. Dann „'+esc(nx.sup.stage)+'“ für Linie und Ausdauer, Ziel '+nx.sup.T+' s'+(nx.sup.T<nx.sup.max?', steigt bis '+nx.sup.max+' s':'')+'.</div>';
+  if(nx.sup&&!bi&&testOpen!==e.id) h+='<div class="bridge"><b>Erst frei üben, dann Wand</b><br>'+nx.sup.min+' Minuten freies Üben: abdrücken, so oft du willst, mit kurzen Pausen, bevor es müde wird. Ein leiser Ton jede Sekunde (jeder 5. etwas heller) hilft beim Mitzählen. Danach den besten Hold eintragen. Dann „'+esc(nx.sup.stage)+'“ für Linie und Ausdauer, Ziel '+nx.sup.T+' s'+(nx.sup.T<nx.sup.max?', steigt bis '+nx.sup.max+' s':'')+'.</div>';
   if(bi){
     var sd=sideNext(e,nx.stage);
     if(bi.skip) h+='<div class="bridge"><b>Heute ohne neue Stufe</b><br>'+(bi.light?'Weil du heute nicht so fit bist, ':'')+'alle Sätze in „'+esc(bi.old)+'“'+(e.type==='time'&&bi.T?' (Ziel '+bi.T+' s)':'')+'. Der Übergang geht beim nächsten Training weiter.'+
       (bi.manual&&!setsOn(todayKey(),e.id).length?'<div class="brow"><button class="linkbtn" data-act="bridgeon" data-id="'+e.id+'">Doch die neue Stufe probieren</button></div>':'')+'</div>';
     else h+='<div class="bridge"><b>Übergang zur neuen Stufe</b> · Training '+(bi.n+1)+' von 2<br>'+
       (bi.nNew>1?'Die ersten 2 Sätze in „'+esc(bi.now)+'“ (je ein Bein'+(e.type==='time'?', Ziel '+e.target+' s':'')+')':'Erster Satz in „'+esc(bi.now)+'“'+(e.type==='time'?' (Ziel '+e.target+' s)':''))+
-      ', die weiteren in „'+esc(bi.old)+'“'+(e.type==='time'&&bi.T?' (Ziel '+bi.T+' s)':'')+'.'+
+      ', die weiteren in „'+esc(bi.old)+'“'+(e.type==='time'&&bi.T?' (Ziel '+bi.T+' s)':'')+'. Die neue Stufe kommt zuerst, weil du da noch frisch bist.'+
       (setsOn(todayKey(),e.id).length>=plannedToday(e)?'':'<div class="bnext">Nächster Satz: <b>'+esc(nx.stage)+(sd?', '+sd:'')+'</b> · '+holdTgt(e)+(e.type==='time'?' s':'')+'</div>')+
       (nx.isNew?'<div class="brow"><button class="linkbtn" data-act="bridgeoff" data-id="'+e.id+'">Klappt heute nicht? Heute ohne neue Stufe</button></div>':'')+'</div>';
   }
@@ -1747,8 +1766,10 @@ function panel(e){
     return h+'</div>';
   }
   if(testOpen===e.id) h+=testBlock(e);
+  var testing=testOpen===e.id;
   var tsets=todaySets().filter(function(s){return s.e===e.id});
   if(tsets.length) h+='<p class="today-sets">Heute: '+tsets.map(function(s){return esc(fmtSet(s))}).join(' · ')+esc(holdTotal(tsets))+'</p>';
+  var hTest=h.length;
   var m=(e.type==='ladder'?ladderSettings(e):'');
   m+='<div class="row" style="justify-content:flex-start;gap:8px">'+(e.type!=='ladder'?'<button class="btn small" data-act="goalsopen" data-id="'+e.id+'">'+(goalsOpen===e.id?'Ziele ausblenden':'Ziele anpassen')+'</button>':'')+'<button class="btn small" data-act="testopen" data-id="'+e.id+'">'+(testOpen===e.id?'Test schließen':'Krafttest')+'</button></div>';
   if(goalsOpen===e.id&&e.type!=='ladder') m+=goalsBlock(e);
@@ -1790,6 +1811,7 @@ function panel(e){
     if(sdO&&d.repsL!==d.reps) h+='<p class="note" style="margin:6px 0 0">Für die Steigerung zählt das schwächere Bein ('+Math.min(d.reps,d.repsL)+'). Tipp: mit dem schwächeren Bein beginnen.</p>';
     h+=rirRow(e);
   }
+  if(testing) h=h.slice(0,hTest); /* during a strength test there is only the test's own button, so nothing gets logged as a normal set */
   m+='<div><span class="note">Beschwerden heute</span><div class="seg wrapseg" role="group" aria-label="Beschwerden heute">'+JOINTS.map(function(j){var on=((days[todayKey()]&&days[todayKey()].pain&&days[todayKey()].pain[e.id])||[]).indexOf(j)>=0;return '<button aria-pressed="'+on+'" data-act="pain" data-id="'+e.id+'" data-v="'+j+'">'+j+'</button>'}).join('')+'</div></div>';
   if(e.per&&e.type==='reps') m+='<div class="row"><span>Beine einzeln zählen</span><div class="seg" role="group" aria-label="Beine einzeln zählen"><button aria-pressed="'+sidesOn(e)+'" data-act="sides" data-id="'+e.id+'" data-v="1">Ja</button><button aria-pressed="'+!sidesOn(e)+'" data-act="sides" data-id="'+e.id+'" data-v="0">Nein</button></div></div>';
   if(e.type==='time') m+='<button class="btn small" data-act="manhold" data-id="'+e.id+'">Hold ohne Timer eintragen (Vorgabe, dann korrigieren)</button>';
@@ -2069,6 +2091,8 @@ function suggestFor(e){
   if(e.bridge&&e.type!=='ladder'&&e.level===e.bridge.from+1&&k>=e.bridge.day){var nw=e.ladder[e.level],bn=ses.filter(function(x){return x>=e.bridge.day&&x<=k&&setsOn(x,e.id).some(function(z){return z.s===nw})}).length;if(bn<=2)return null}
   if(days[k]&&days[k].pain&&(days[k].pain[e.id]||[]).length) return null;
   if(e.type==='ladder') return sugLadder(e,ses,k);
+  if(e.type==='time'&&!e.noFree&&onWall(e)&&setsOn(k,e.id).some(function(z){return z.s===e.ladder[e.level]&&z.v>=FREEHS}))
+    return {kind:'freehs',day:k,title:e.name+': jetzt auch frei üben',text:'Zuerst freies Üben, danach Brust zur Wand.',why:'Du hältst '+FREEHS+' s an der Wand. Die Balance lernst du frei, solange du frisch bist. Brust zur Wand trainiert danach die gerade Linie.'};
   if(e.type==='time') return sugTime(e,k);
   return sugReps(e,k);
 }
@@ -2088,6 +2112,7 @@ function applySug(e,s){
   else if(s.kind==='peak'){e.peak=s.to;e.base=s.base||e.base;e.series=s.series;up('Leiter '+rungs(e.peak,e.base).join('-'))}
   else if(s.kind==='lweight'){e.peak=s.to;e.base=s.base;e.series=s.series;e.weight=s.weight;up('+'+s.weight+' kg, Leiter '+rungs(e.peak,e.base).join('-'))}
   else if(s.kind==='stage'){var oldL=e.level,oldT=e.target;e.level=Math.min(e.ladder.length-1,e.level+1);e.stageSince=t;if(e.type==='time'){var sr=stageRange(e,e.level);e.tmin=sr[0];e.tmax=sr[1];e.target=sr[0]}if(e.type!=='ladder'&&e.level>oldL)e.bridge={day:t,from:oldL,T:oldT||0};up(e.ladder[e.level])}
+  else if(s.kind==='freehs'){goFree(e);up(e.ladder[e.level])}
   else if(s.kind==='back'){Object.keys(s.set).forEach(function(f){e[f]=s.set[f]});if(s.set.level!=null)e.stageSince=t;if(s.pain)e.painBack=s.day;if(s.set.wt!=null)delete draft[e.id];up('Zurück: '+s.text.replace(/\.$/,''))}
   else if(s.kind==='target'){e.target=s.to;if(s.raise)e.tmax=s.to;up('Ziel '+s.to+' s')}
   else if(s.kind==='weight'){e.wt=s.to;delete draft[e.id];up(s.to+' kg')}
@@ -2578,7 +2603,7 @@ function nextName(id){
   var nx=planList().filter(function(x){return doneCount(x)<plannedToday(x)})[0];
   return nx?'Danach: '+nx.name:'Letzte Übung geschafft';
 }
-var SNAPF=['level','stageSince','peak','base','series','weight','target','tmin','tmax','rmin','rmax','wt','evalDay','up','painBack'];
+var SNAPF=['level','stageSince','peak','base','series','weight','target','tmin','tmax','rmin','rmax','wt','evalDay','up','painBack','supT'];
 function snapshot(e){var o={};SNAPF.forEach(function(f){if(e[f]!==undefined)o[f]=JSON.parse(JSON.stringify(e[f]))});return o}
 function restore(e,o){SNAPF.forEach(function(f){delete e[f];if(o[f]!==undefined)e[f]=o[f]})}
 /* Automatic mode: sessions from earlier days are evaluated, goals change before the next session, every change is logged and can be undone. */
@@ -3445,10 +3470,13 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='28.12.2026 (Version 49)';
-var APPNUM=49;
+var APPVER='29.12.2026 (Version 50)';
+var APPNUM=50;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
+  50:['Handstand: Hältst du 30 s an der Wand, stellt die App auf „erst frei üben, dann Brust zur Wand“ um. Die Balance lernst du frei, die gerade Linie an der Wand.',
+      'Während eines Krafttests gibt es nur noch einen Startknopf. So wird der Test nicht mehr aus Versehen als normaler Satz gezählt.',
+      'Beim Übergang zu einer neuen Stufe steht jetzt dabei, warum die neue Stufe zuerst kommt.'],
   49:['Gewicht als Steigerung gibt es jetzt auch auf der letzten Stufe einer Übung (z. B. Archer-Rudern oder Shrimp Squats): Die App bietet dir dort „Mit Gewicht“ an.',
       'Behoben: Beim einbeinigen Kreuzheben hat die App auf der Stufe „Ohne Gewicht“ schon Kilos vorgeschlagen. Jetzt wechselt sie zuerst sauber auf „Mit Gewicht“.'],
   48:['Krafttest: Ist eine Stufe deutlich zu leicht, schlägt die App die nächstschwerere vor und du testest dort.',
@@ -3487,7 +3515,7 @@ function logicHtml(){
      '<b>Wiederholungen:</b> Doppelte Progression. Schaffen alle Sätze das obere Ende des Bereichs, kommt Gewicht oder die nächste Stufe dazu. Bei Übungen wie Liegestütze, Rudern oder Kniebeugen wählst du selbst: nächste Variante oder Zusatzgewicht. Der Bereich wächst höchstens bis 15. Nach jedem Satz kannst du antippen, wie viele noch gegangen wären. War jeder Satz am Limit, wartet die schwerere Stufe noch ein Training. <b>Aufbaublock:</b> Gibt es in einer Leiter 3 Wochen lang keine neue Bestleistung (bei mindestens 4 Einheiten), schlägt die App 5 Wochen mit 3 × 6–12 vor. Du entscheidest. Danach kommt die Leiter zurück.',
      '<b>Holds:</b> Schaffen genug Holds das Ziel, wird es länger. Am oberen Ende kommt die nächste Stufe mit kürzerem Startziel. Bei Skills wie Front Lever und Handstand gilt eine Mindestzeit von 2–4 Wochen pro Stufe, weil Sehnen sich langsamer anpassen.',
      '<b>Neue Stufe:</b> Die ersten zwei Trainings sind ein Übergang: der erste Satz (bei einbeinigen Holds die ersten zwei, je ein Bein) in der neuen Stufe, der Rest in der alten. Bei „Nicht so fit“ oder „Klappt heute nicht“ bleibt es an dem Tag bei der alten Stufe.',
-     '<b>Freier Handstand:</b> Erst ein Übungsblock (5–12 min, bester Hold zählt; zweimal am Ziel = 20 % mehr), danach Brust zur Wand mit eigenem Ziel bis 60 s.',
+     '<b>Freier Handstand:</b> Ab 30 s an der Wand stellt die App auf freies Üben um. Erst ein Übungsblock (5–12 min, bester Hold zählt; zweimal am Ziel = 20 % mehr), danach Brust zur Wand mit eigenem Ziel bis 60 s.',
      '<b>Beine einzeln:</b> Bei Übungen pro Bein zählt für die Steigerung das schwächere Bein.'
    ])+
    sec('Zurückgehen',[
@@ -4465,6 +4493,7 @@ document.addEventListener('click',function(ev){
       var nl=Math.max(0,Math.min(e.ladder.length-1,e.level+d));
       if(nl!==e.level){
         if(e.wByUser){delete e.wByUser;delete e.weighted;delete e.wt;delete draft[e.id]}
+        var fi=freeIdx(e); if(fi>=0){if(e.level===fi&&d<0)e.noFree=true; else if(nl===fi)delete e.noFree}
         var wasB=e.bridge; e.level=nl;e.stageSince=ymd(new Date()); delete e.bridge;
         if(e.type==='time') stageTargets(e,d<0?((wasB&&wasB.from===nl&&wasB.T)||stageRange(e,nl)[1]):stageRange(e,nl)[0]);
         if(d>0){e.up=(e.up||[]);e.up.push({d:ymd(new Date()),s:e.ladder[nl]})}
