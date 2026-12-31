@@ -2081,9 +2081,17 @@ function sugReps(e,k){
   if(e.rmax+2>rcap) return {kind:'info',day:k,title:e.name+': Bereich ausgereizt',text:'Mehr als '+rcap+' Wiederholungen bringen für Kraft wenig. Ergänze unter Plan → Übungen und Leitern eine schwerere Stufe oder nimm Zusatzgewicht.',why:why};
   return {kind:'rmax',ask:cw,day:k,title:e.name+': Bereich anheben',text:'Neuer Bereich '+(e.rmin+2)+'–'+(e.rmax+2)+' Wiederholungen.'+(cw?' Oder du nimmst Gewicht dazu, z. B. mit einem Rucksack.':''),why:why};
 }
+function freeSug(e,ses){
+  var t=todayKey();
+  if(e.noFree||!onWall(e)||setsOn(t,e.id).length) return null;
+  var k=ses.filter(function(x){return x<t}).slice(-5).reverse().filter(function(x){return setsOn(x,e.id).some(function(z){return /zur wand/i.test(z.s||'')&&z.v>=FREEHS})})[0];
+  if(!k||(days[k].pain&&(days[k].pain[e.id]||[]).length)) return null;
+  return {kind:'freehs',day:k,title:e.name+': jetzt auch frei üben',text:'Zuerst freies Üben, danach Brust zur Wand.',why:'Du hältst '+FREEHS+' s an der Wand. Die Balance lernst du frei, solange du frisch bist. Brust zur Wand trainiert danach die gerade Linie.'};
+}
 function suggestFor(e){
   var ses=sessionsOf(e.id);
   if(!ses.length) return null;
+  var fs=freeSug(e,ses); if(fs) return fs;
   var k=ses[ses.length-1];
   if(e.evalDay&&k<=e.evalDay) return null;
   if(lightDay(k)) return null;
@@ -2091,8 +2099,6 @@ function suggestFor(e){
   if(e.bridge&&e.type!=='ladder'&&e.level===e.bridge.from+1&&k>=e.bridge.day){var nw=e.ladder[e.level],bn=ses.filter(function(x){return x>=e.bridge.day&&x<=k&&setsOn(x,e.id).some(function(z){return z.s===nw})}).length;if(bn<=2)return null}
   if(days[k]&&days[k].pain&&(days[k].pain[e.id]||[]).length) return null;
   if(e.type==='ladder') return sugLadder(e,ses,k);
-  if(e.type==='time'&&!e.noFree&&onWall(e)&&setsOn(k,e.id).some(function(z){return z.s===e.ladder[e.level]&&z.v>=FREEHS}))
-    return {kind:'freehs',day:k,title:e.name+': jetzt auch frei üben',text:'Zuerst freies Üben, danach Brust zur Wand.',why:'Du hältst '+FREEHS+' s an der Wand. Die Balance lernst du frei, solange du frisch bist. Brust zur Wand trainiert danach die gerade Linie.'};
   if(e.type==='time') return sugTime(e,k);
   return sugReps(e,k);
 }
@@ -2616,7 +2622,7 @@ function autoApply(){
     if(!s||s.kind==='info'||s.ask||s.day>=t) return; /* ask: the person chooses between weight and next stage */
     var snap=snapshot(e);
     applySug(e,s);
-    cfg.log.push({id:'l'+Date.now()+e.id,eid:e.id,d:t,day:s.day,title:s.title,text:s.text,why:s.why,snap:snap,seen:false});
+    cfg.log.push({id:'l'+Date.now()+e.id,eid:e.id,d:t,day:s.day,title:s.title,text:s.text,why:s.why,kind:s.kind,snap:snap,seen:false});
     ch=true;
   });
   if(ch){cfg.log=cfg.log.slice(-20);saveCfg()}
@@ -3470,10 +3476,11 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='29.12.2026 (Version 50)';
-var APPNUM=50;
+var APPVER='31.12.2026 (Version 51)';
+var APPNUM=51;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
+  51:['Behoben: Die Handstand-Umstellung auf „erst frei üben“ greift jetzt auch, wenn du die 30 s an der Wand schon früher geschafft hast.'],
   50:['Handstand: Hältst du 30 s an der Wand, stellt die App auf „erst frei üben, dann Brust zur Wand“ um. Die Balance lernst du frei, die gerade Linie an der Wand.',
       'Während eines Krafttests gibt es nur noch einen Startknopf. So wird der Test nicht mehr aus Versehen als normaler Satz gezählt.',
       'Beim Übergang zu einer neuen Stufe steht jetzt dabei, warum die neue Stufe zuerst kommt.'],
@@ -4600,7 +4607,7 @@ document.addEventListener('click',function(ev){
       var lx=(cfg.log||[]).filter(function(x){return x.id===b.dataset.i})[0];
       if(lx){
         var le=getEx(lx.eid);
-        if(le){restore(le,lx.snap);le.evalDay=lx.day;delete draft[le.id]}
+        if(le){restore(le,lx.snap);le.evalDay=lx.day;if(lx.kind==='freehs')le.noFree=true;delete draft[le.id]}
         cfg.log=cfg.log.filter(function(y){return y!==lx});
         saveCfg();
       }
@@ -4609,7 +4616,7 @@ document.addEventListener('click',function(ev){
       if(e){var sx=suggestFor(e);if(sx&&sx.kind!=='info'){applySug(e,sx)}else if(sx){e.evalDay=sx.day;saveCfg()}}
       break;
     case 'sugno':
-      if(e){var sy=suggestFor(e);if(sy){e.evalDay=sy.day;saveCfg()}}
+      if(e){var sy=suggestFor(e);if(sy){if(sy.kind==='freehs')e.noFree=true;else e.evalDay=sy.day;saveCfg()}}
       break;
     case 'fb':
       var tk=todayKey();
