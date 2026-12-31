@@ -1625,7 +1625,8 @@ function applyTest(e,p){
   saveCfg();
 }
 /* first time an exercise is trained: strength test first, so the starting values fit */
-function firstTest(e){return cfg.settings.testHints!==false&&!e.test&&!e.testSkip&&!sessionsOf(e.id).length&&!todaySets().some(function(s){return s.e===e.id})}
+function firstOpen(e){return cfg.settings.testHints!==false&&!e.test&&!e.testSkip&&!sessionsOf(e.id).length&&!todaySets().some(function(s){return s.e===e.id})}
+function firstTest(e){return firstOpen(e)&&testPick(todayIds())===e.id}
 function ftText(e){
   if(e.type==='time') return 'Halte einmal so lange, wie es sauber geht. Der Timer misst mit, daraus setzt die App dein Ziel auf etwa 70 % davon.';
   if(e.type==='ladder') return 'Ein Satz mit so vielen sauberen Wiederholungen wie möglich. Daraus baut die App deine Leiter, die Spitze liegt bei etwa 40 %.';
@@ -2094,7 +2095,7 @@ function suggestFor(e){
   var fs=freeSug(e,ses); if(fs) return fs;
   var k=ses[ses.length-1];
   if(e.evalDay&&k<=e.evalDay) return null;
-  if(lightDay(k)) return null;
+  if(lightDay(k)||testedIn(e,k)) return null; /* a test day is not a fair day to judge progression */
   var pb=painBackFor(e,ses,k); if(pb) return pb;
   if(e.bridge&&e.type!=='ladder'&&e.level===e.bridge.from+1&&k>=e.bridge.day){var nw=e.ladder[e.level],bn=ses.filter(function(x){return x>=e.bridge.day&&x<=k&&setsOn(x,e.id).some(function(z){return z.s===nw})}).length;if(bn<=2)return null}
   if(days[k]&&days[k].pain&&(days[k].pain[e.id]||[]).length) return null;
@@ -2577,16 +2578,41 @@ function tipShow(el){
   var xh=wrap.querySelector('.xh');
   if(xh&&d.x!=null){xh.setAttribute('x1',d.x);xh.setAttribute('x2',d.x);xh.style.display=''}
 }
+/* strength tests need fresh muscles: at most one per muscle group and day, the longest untested first, and that exercise moves ahead of its group */
+function heavyEx(e){return !!e&&e.id!=='hs'&&e.id!=='hsb'&&freeIdx(e)<0&&(e.type==='ladder'||e.type==='reps'||!!e.skill)}
+function testedIn(e,k){var t=(days[k]&&days[k].tests)||{};if(!heavyEx(e))return null;return Object.keys(t).filter(function(id){var x=getEx(id);return heavyEx(x)&&grpOf(x)===grpOf(e)})[0]||null}
+function testedToday(){return Object.keys((days[todayKey()]&&days[todayKey()].tests)||{})[0]||null}
+/* one strength test per training: a first test comes first, otherwise the longest untested exercise */
+function testPick(ids){
+  var t=testedToday(); if(t) return t;
+  var list=ids.map(getEx).filter(Boolean), f=list.filter(firstOpen)[0]; if(f) return f.id;
+  var c=list.filter(function(x){return needsTest(x)});
+  c.sort(function(a,b){var p=a.test?a.test.d:'9', q=b.test?b.test.d:'9';return p<q?-1:p>q?1:0}); /* outdated tests before never tested ones */
+  return c.length?c[0].id:null;
+}
+function testAllowed(e,ids){
+  var t=testedToday(); if(t) return false;
+  if(testPick(ids)!==e.id) return false;
+  return !heavyEx(e)||!todaySets().some(function(s){var x=getEx(s.e);return heavyEx(x)&&grpOf(x)===grpOf(e)});
+}
+function testFirst(b){
+  var out=b.slice(), p=testPick(b), e=p&&getEx(p); if(!heavyEx(e)) return out;
+  var at=-1; out.some(function(id,i){var x=getEx(id);if(heavyEx(x)&&grpOf(x)===grpOf(e)){at=i;return true}return false});
+  if(at>=0&&out.indexOf(p)>at){out.splice(out.indexOf(p),1);out.splice(at,0,p)}
+  return out;
+}
 function todayIds(){
   var k=todayKey(), b=(days[k]&&days[k].custom)||(cfg.mode==='free'?[]:cfg.plan[weekType()])||[], o=days[k]&&days[k].order;
-  if(!o||!o.length) return b;
+  if(!o||!o.length) return testFirst(b);
   var pos=function(id){var i=o.indexOf(id);return i<0?1e6:i};
   return b.map(function(id,i){return {id:id,i:i}}).sort(function(a,c){return (pos(a.id)-pos(c.id))||(a.i-c.i)}).map(function(x){return x.id});
 }
 function planList(){return todayIds().map(getEx).filter(Boolean)}
 function plannedToday(e){
   var k=todayKey(), ov=days[k]&&days[k].setsOv&&days[k].setsOv[e.id];
-  return ov?ov:plannedCount(e);
+  if(ov) return ov;
+  var n=plannedCount(e);
+  return testedIn(e,k)?Math.max(1,n-1):n; /* after a strength test one set less for that muscle group */
 }
 function plannedCount(e){
   if(e.type==='time') return dlN(e.skill?(isHi(e)?e.setsHi:e.setsLo):(e.sets||3));
@@ -3199,7 +3225,8 @@ function viewToday(){
     else gb+='<section class="card pad"><h2>Automatisch angepasst</h2>'+full+'</section>';
   });
   list.forEach(function(e){
-    var r=firstTest(e)?null:needsTest(e);
+    var r=firstTest(e)||!testAllowed(e,todayIds())?null:needsTest(e);
+    if(r&&heavyEx(e)) r+=' Teste zuerst, solange du frisch bist, dann 3 Minuten Pause. Danach hast du heute einen Satz weniger.';
     if(r) addH(e.id,'Krafttest empfohlen','<div class="sg"><h3>Krafttest</h3><p class="note">'+esc(r)+'</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="testnow" data-id="'+e.id+'">Jetzt testen</button><button class="btn" data-act="testlater" data-id="'+e.id+'">Später</button></div></div>',true);
     var sgx=suggestFor(e); if(!sgx) return;
     var pendx=cfg.settings.auto&&sgx.kind!=='info'&&!sgx.ask&&sgx.day===todayKey();
@@ -3476,10 +3503,12 @@ function editForm(e){
 }
 var formType=null;
 function gearBtn(){return '<button class="themebtn gearbtn" data-act="tab" data-v="settings" aria-label="Einstellungen">'+GEAR+'</button>'}
-var APPVER='31.12.2026 (Version 51)';
-var APPNUM=51;
+var APPVER='31.12.2026 (Version 52)';
+var APPNUM=52;
 /* shown once after an update, on the start screen; newest first */
 var NEWS={
+  52:['Krafttests sind verteilt: höchstens ein Test pro Training, abwechselnd (z. B. Front Lever, beim nächsten Mal Klimmzüge).',
+      'Die Übung mit dem Test rückt an dem Tag nach vorne. Danach hast du für diese Muskelgruppe einen Satz bzw. eine Serie weniger.'],
   51:['Behoben: Die Handstand-Umstellung auf „erst frei üben“ greift jetzt auch, wenn du die 30 s an der Wand schon früher geschafft hast.'],
   50:['Handstand: Hältst du 30 s an der Wand, stellt die App auf „erst frei üben, dann Brust zur Wand“ um. Die Balance lernst du frei, die gerade Linie an der Wand.',
       'Während eines Krafttests gibt es nur noch einen Startknopf. So wird der Test nicht mehr aus Versehen als normaler Satz gezählt.',
